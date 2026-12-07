@@ -78,7 +78,7 @@ public class DatabaseManager {
 
         insertarEquipo(c, "Helios Heat", "Zaragoza", 2018);
         insertarEquipo(c, "CIA Wolves", "Huesca", 2020);
-        insertarEquipo(c, "Utrbo Magic", "Zaragoza", 2019);
+        insertarEquipo(c, "Utebo Magic", "Zaragoza", 2019);
         insertarEquipo(c, "Boscos Cavaliers", "Zaragoza", 2016);
         insertarEquipo(c, "Tardienta Esports", "Zaragoza", 2021);
         insertarEquipo(c, "Calasanz Wizards", "Zaragoza", 2017);
@@ -151,6 +151,4 @@ public class DatabaseManager {
         }
     }
 }
-       
-   
-   
+ 
