@@ -5,6 +5,7 @@
 package es.izquierdofp.tourneymanager;
 
 import com.formdev.flatlaf.FlatDarkLaf;
+import es.izquierdofp.tourneymanager.datos.DatabaseManager;
 import es.izquierdofp.tourneymanager.vista.VentanaPrincipal;
 import javax.swing.SwingUtilities;
 

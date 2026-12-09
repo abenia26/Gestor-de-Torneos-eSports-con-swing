@@ -11,6 +11,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Types;     
+import java.time.LocalDate; 
 /**
  *
  * @author Abenia
@@ -119,6 +121,38 @@ public class DatabaseManager {
         insertarJugador(c, 8, 2, "Tranvía", "Noelia Franco", 18);
         insertarJugador(c, 8, 2, "Delicious", "Marcos Perez", 20);
         insertarJugador(c, 8, 3, "Rookie", "Jaime Soler", 14);
+        
+        LocalDate hoy = LocalDate.now();
+        insertarTorneo(c, "Copa Pilar LoL", 1, hoy.minusDays(60), 500, false);         
+        insertarTorneo(c, "Valorant Cierzo Cup", 2, hoy.minusDays(30), 300, true);     
+        insertarTorneo(c, "Rocket Ebro Series", 3, hoy.minusDays(10), 200, true);      
+        insertarTorneo(c, "EA FC Aragon Open", 4, hoy.plusDays(3), 250, false);        
+        insertarTorneo(c, "Fortnite Winter Clash", 5, hoy.plusDays(30), 400, true);   
+        insertarTorneo(c, "Liga Aragon LoL Finals", 1, hoy.plusDays(60), 1000, false); 
+
+        insertarInscripcion(c, 1, 1, 1);
+        insertarInscripcion(c, 4, 1, 2);
+        insertarInscripcion(c, 2, 1, 3);
+        insertarInscripcion(c, 6, 1, 4);
+        insertarInscripcion(c, 3, 1, 5);
+        insertarInscripcion(c, 8, 1, 6);
+        insertarInscripcion(c, 2, 2, 1);
+        insertarInscripcion(c, 1, 2, 2);
+        insertarInscripcion(c, 5, 2, 3);
+        insertarInscripcion(c, 7, 2, 4);
+        insertarInscripcion(c, 4, 2, 5);
+        insertarInscripcion(c, 6, 3, 1);
+        insertarInscripcion(c, 3, 3, 2);
+        insertarInscripcion(c, 1, 3, 3);
+        insertarInscripcion(c, 8, 3, 4);
+
+        insertarInscripcion(c, 1, 4, null);
+        insertarInscripcion(c, 2, 4, null);
+        insertarInscripcion(c, 5, 4, null);
+        insertarInscripcion(c, 7, 4, null);
+        insertarInscripcion(c, 3, 5, null);
+        insertarInscripcion(c, 4, 5, null);
+
     }
 
     private static void insertarNombre(Connection c, String tabla, String nombre) throws SQLException {
@@ -150,5 +184,34 @@ public class DatabaseManager {
             ps.executeUpdate();
         }
     }
+    
+    private static void insertarTorneo(Connection c, String nombre, int juegoId, LocalDate fecha, double premio, boolean online) throws SQLException {
+        String sql = "INSERT INTO torneo (nombre, juego_id, fecha, premio, online) VALUES (?, ?, ?, ?, ?)";
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, nombre);
+            ps.setInt(2, juegoId);
+            ps.setString(3, fecha.toString());
+            ps.setDouble(4, premio);
+            ps.setInt(5, online ? 1 : 0);
+            ps.executeUpdate();
+        }
+    }
+    
+    private static void insertarInscripcion(Connection c, int equipoId, int torneoId, Integer posicion) throws SQLException {
+        String sql = "INSERT INTO inscripcion (equipo_id, torneo_id, posicion) VALUES (?, ?, ?)";
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, equipoId);
+            ps.setInt(2, torneoId);
+            if (posicion == null) {
+                ps.setNull(3, Types.INTEGER);
+            } else {
+                ps.setInt(3, posicion);
+            }
+            ps.executeUpdate();
+        }
+    }
+    
 }
+    
+    
  

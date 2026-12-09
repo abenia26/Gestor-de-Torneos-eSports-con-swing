@@ -70,7 +70,7 @@ public class Torneo {
 
     @Override
     public String toString() {
-        return "Torneo{" + "nombre=" + nombre + '}';
+        return nombre + " (" + fecha + ")";
     }
 
     
