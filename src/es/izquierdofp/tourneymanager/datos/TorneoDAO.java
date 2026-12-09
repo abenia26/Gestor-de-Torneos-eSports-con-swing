@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  *
- * @author 2DAM
+ * @author Sergio
  */
 public class TorneoDAO {
     public List<Torneo> listar() {

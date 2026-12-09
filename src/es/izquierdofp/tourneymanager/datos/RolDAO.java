@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  *
- * @author 2DAM
+ * @author Sergio
  */
 public class RolDAO {
      public List<Rol> listar() {

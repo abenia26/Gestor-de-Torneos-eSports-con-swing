@@ -6,7 +6,7 @@ package es.izquierdofp.tourneymanager.modelo;
 
 /**
  *
- * @author 2DAM
+ * @author Sergio
  */
 public class Rol {
     private int id;

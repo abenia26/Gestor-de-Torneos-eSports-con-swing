@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 /**
  *
- * @author Abenia
+ * @author Sergio
  */
 public class JugadorDAO {
 
