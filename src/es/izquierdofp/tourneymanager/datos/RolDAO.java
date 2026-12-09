@@ -4,7 +4,7 @@
  */
 package es.izquierdofp.tourneymanager.datos;
 
-import com.sun.jdi.connect.spi.Connection;
+import java.sql.*;
 import es.izquierdofp.tourneymanager.modelo.Rol;
 import java.util.ArrayList;
 import java.util.List;
@@ -137,4 +137,17 @@ public class RolDAO {
         return false;
     }
     
+        public int contar() {
+        String sql = "SELECT COUNT(*) FROM rol";
+        try (Connection con = DatabaseManager.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
+        return 0;
+    }
 }

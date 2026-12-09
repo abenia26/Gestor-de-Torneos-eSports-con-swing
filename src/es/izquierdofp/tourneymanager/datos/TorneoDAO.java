@@ -4,7 +4,7 @@
  */
 package es.izquierdofp.tourneymanager.datos;
 
-import com.sun.jdi.connect.spi.Connection;
+import java.sql.*;
 import es.izquierdofp.tourneymanager.modelo.Torneo;
 import java.util.ArrayList;
 import java.util.List;
