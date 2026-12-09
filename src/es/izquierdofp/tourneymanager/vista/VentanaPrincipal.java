@@ -31,11 +31,30 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         tabbedPane = new javax.swing.JTabbedPane();
         panelEquipos = new javax.swing.JPanel();
         panelTorneos = new javax.swing.JPanel();
+        panelBarraTorneos = new javax.swing.JPanel();
+        lblBuscarTorneos = new javax.swing.JLabel();
+        txtBuscarTorneos = new javax.swing.JTextField();
+        btnNuevoTorneo = new javax.swing.JButton();
+        btnEditarTorneo = new javax.swing.JButton();
+        btnEliminarTorneo = new javax.swing.JButton();
+        btnClasificacion = new javax.swing.JButton();
+        lblLeyendaTorneos = new javax.swing.JLabel();
+        scrollTorneos = new javax.swing.JScrollPane();
+        tablaTorneos = new javax.swing.JTable();
         panelInscripciones = new javax.swing.JPanel();
+        panelBarraInscripciones = new javax.swing.JPanel();
+        lblBuscarInscripciones = new javax.swing.JLabel();
+        txtBuscarInscripciones = new javax.swing.JTextField();
+        btnNuevaInscripcion = new javax.swing.JButton();
+        btnEditarInscripcion = new javax.swing.JButton();
+        btnEliminarInscripcion = new javax.swing.JButton();
+        scrollInscripciones = new javax.swing.JScrollPane();
+        tablaInscripciones = new javax.swing.JTable();
         panelEstado = new javax.swing.JPanel();
         lblEstado1 = new javax.swing.JLabel();
         lblEstado2 = new javax.swing.JLabel();
         lblEstado3 = new javax.swing.JLabel();
+        lblEstado4 = new javax.swing.JLabel();
         menuBar = new javax.swing.JMenuBar();
         menuArchivo = new javax.swing.JMenu();
         menuEdicion = new javax.swing.JMenu();
@@ -59,29 +78,83 @@ public class VentanaPrincipal extends javax.swing.JFrame {
 
         tabbedPane.addTab("Equipos", panelEquipos);
 
-        javax.swing.GroupLayout panelTorneosLayout = new javax.swing.GroupLayout(panelTorneos);
-        panelTorneos.setLayout(panelTorneosLayout);
-        panelTorneosLayout.setHorizontalGroup(
-            panelTorneosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 0, Short.MAX_VALUE)
-        );
-        panelTorneosLayout.setVerticalGroup(
-            panelTorneosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 0, Short.MAX_VALUE)
-        );
+        panelTorneos.setLayout(new java.awt.BorderLayout());
+
+        panelBarraTorneos.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT));
+
+        lblBuscarTorneos.setText("Buscar:");
+        panelBarraTorneos.add(lblBuscarTorneos);
+
+        txtBuscarTorneos.setColumns(20);
+        panelBarraTorneos.add(txtBuscarTorneos);
+
+        btnNuevoTorneo.setText("Nuevo");
+        panelBarraTorneos.add(btnNuevoTorneo);
+
+        btnEditarTorneo.setText("Editar");
+        panelBarraTorneos.add(btnEditarTorneo);
+
+        btnEliminarTorneo.setText("Eliminar");
+        panelBarraTorneos.add(btnEliminarTorneo);
+
+        btnClasificacion.setText("Clasificación");
+        panelBarraTorneos.add(btnClasificacion);
+        panelBarraTorneos.add(lblLeyendaTorneos);
+
+        panelTorneos.add(panelBarraTorneos, java.awt.BorderLayout.NORTH);
+
+        tablaTorneos.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        scrollTorneos.setViewportView(tablaTorneos);
+
+        panelTorneos.add(scrollTorneos, java.awt.BorderLayout.CENTER);
 
         tabbedPane.addTab("Torneos", panelTorneos);
 
-        javax.swing.GroupLayout panelInscripcionesLayout = new javax.swing.GroupLayout(panelInscripciones);
-        panelInscripciones.setLayout(panelInscripcionesLayout);
-        panelInscripcionesLayout.setHorizontalGroup(
-            panelInscripcionesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 0, Short.MAX_VALUE)
-        );
-        panelInscripcionesLayout.setVerticalGroup(
-            panelInscripcionesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 0, Short.MAX_VALUE)
-        );
+        panelInscripciones.setLayout(new java.awt.BorderLayout());
+
+        panelBarraInscripciones.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT));
+
+        lblBuscarInscripciones.setText("Buscar:");
+        panelBarraInscripciones.add(lblBuscarInscripciones);
+
+        txtBuscarInscripciones.setColumns(20);
+        panelBarraInscripciones.add(txtBuscarInscripciones);
+
+        btnNuevaInscripcion.setText("Inscribir equipo");
+        panelBarraInscripciones.add(btnNuevaInscripcion);
+
+        btnEditarInscripcion.setText("Editar posición");
+        panelBarraInscripciones.add(btnEditarInscripcion);
+
+        btnEliminarInscripcion.setText("Eliminar");
+        panelBarraInscripciones.add(btnEliminarInscripcion);
+
+        panelInscripciones.add(panelBarraInscripciones, java.awt.BorderLayout.CENTER);
+
+        tablaInscripciones.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        scrollInscripciones.setViewportView(tablaInscripciones);
+
+        panelInscripciones.add(scrollInscripciones, java.awt.BorderLayout.PAGE_START);
 
         tabbedPane.addTab("Inscripciones", panelInscripciones);
 
@@ -97,6 +170,9 @@ public class VentanaPrincipal extends javax.swing.JFrame {
 
         lblEstado3.setText("Premio total: 0€");
         panelEstado.add(lblEstado3);
+
+        lblEstado4.setText("Inscripciones: 0");
+        panelEstado.add(lblEstado4);
 
         getContentPane().add(panelEstado, java.awt.BorderLayout.PAGE_END);
 
@@ -143,18 +219,37 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnClasificacion;
+    private javax.swing.JButton btnEditarInscripcion;
+    private javax.swing.JButton btnEditarTorneo;
+    private javax.swing.JButton btnEliminarInscripcion;
+    private javax.swing.JButton btnEliminarTorneo;
+    private javax.swing.JButton btnNuevaInscripcion;
+    private javax.swing.JButton btnNuevoTorneo;
+    private javax.swing.JLabel lblBuscarInscripciones;
+    private javax.swing.JLabel lblBuscarTorneos;
     private javax.swing.JLabel lblEstado1;
     private javax.swing.JLabel lblEstado2;
     private javax.swing.JLabel lblEstado3;
+    private javax.swing.JLabel lblEstado4;
+    private javax.swing.JLabel lblLeyendaTorneos;
     private javax.swing.JMenu menuArchivo;
     private javax.swing.JMenu menuAyuda;
     private javax.swing.JMenuBar menuBar;
     private javax.swing.JMenu menuEdicion;
     private javax.swing.JMenu menuVer;
+    private javax.swing.JPanel panelBarraInscripciones;
+    private javax.swing.JPanel panelBarraTorneos;
     private javax.swing.JPanel panelEquipos;
     private javax.swing.JPanel panelEstado;
     private javax.swing.JPanel panelInscripciones;
     private javax.swing.JPanel panelTorneos;
+    private javax.swing.JScrollPane scrollInscripciones;
+    private javax.swing.JScrollPane scrollTorneos;
     private javax.swing.JTabbedPane tabbedPane;
+    private javax.swing.JTable tablaInscripciones;
+    private javax.swing.JTable tablaTorneos;
+    private javax.swing.JTextField txtBuscarInscripciones;
+    private javax.swing.JTextField txtBuscarTorneos;
     // End of variables declaration//GEN-END:variables
 }
