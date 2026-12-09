@@ -4,6 +4,15 @@
  */
 package es.izquierdofp.tourneymanager.vista;
 
+import es.izquierdofp.tourneymanager.datos.EquipoDAO;
+import es.izquierdofp.tourneymanager.datos.EstadisticasDAO;
+import es.izquierdofp.tourneymanager.datos.InscripcionDAO;
+import es.izquierdofp.tourneymanager.datos.JuegoDAO;
+import es.izquierdofp.tourneymanager.datos.TorneoDAO;
+import java.text.NumberFormat;
+import java.util.Locale;
+import javax.swing.table.TableRowSorter;
+
 /**
  *
  * @author Abenia
@@ -15,9 +24,53 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     /**
      * Creates new form VentanaPrincipal
      */
+    private final TorneoDAO torneoDAO = new TorneoDAO();
+    private final InscripcionDAO inscripcionDAO = new InscripcionDAO();
+    private final JuegoDAO juegoDAO = new JuegoDAO();
+    private final EquipoDAO equipoDAO = new EquipoDAO();
+    private final EstadisticasDAO estadisticasDAO = new EstadisticasDAO();
+
+    private final TorneoTableModel modeloTorneos = new TorneoTableModel();
+    private final InscripcionTableModel modeloInscripciones = new InscripcionTableModel();
+    private TableRowSorter<TorneoTableModel> sorterTorneos;
+    private TableRowSorter<InscripcionTableModel> sorterInscripciones;
+
+    private final NumberFormat formatoEuros = NumberFormat.getCurrencyInstance(Locale.of("es", "ES"));
+
     public VentanaPrincipal() {
         initComponents();
+        configurarVentana();
+        configurarTablaTorneos();
+        configurarTablaInscripciones();
+        configurarBuscadores();
+        refrescarTodo();
     }
+    
+    private void configurarVentana() {
+        setTitle("TourneyManager · Aragón eSports Club");
+        setSize(1000, 620);
+        setLocationRelativeTo(null);
+        lblLeyendaTorneos.setText("<html>&nbsp;&nbsp;<font color='#8c8c8c'>● Pasado</font>"
+                + "&nbsp;&nbsp;<font color='#e67e22'>● Próximos 7 días</font>"
+                + "&nbsp;&nbsp;<font color='#27ae60'>● Más adelante</font></html>");
+    }
+    
+    private void configurarTablaTorneos() {
+       
+    }
+    
+    private void configurarTablaInscripciones() {
+        
+    }
+    
+    private void configurarBuscadores() {
+        
+    }
+    
+    private void refrescarTodo() {
+        
+    }
+
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -253,3 +306,4 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     private javax.swing.JTextField txtBuscarTorneos;
     // End of variables declaration//GEN-END:variables
 }
+    
