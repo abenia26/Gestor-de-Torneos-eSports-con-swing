@@ -122,6 +122,8 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         tablaTorneos.setDefaultRenderer(String.class, renderer);
         tablaTorneos.setDefaultRenderer(Double.class, renderer);
         prepararTabla(tablaTorneos);
+        configurarMenuTorneos();
+                
     }
     
     private void configurarTablaInscripciones() {
@@ -644,6 +646,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         SwingUtilities.updateComponentTreeUI(this);
         SwingUtilities.updateComponentTreeUI(popupEquipos);
         SwingUtilities.updateComponentTreeUI(popupJugadores);
+        SwingUtilities.updateComponentTreeUI(popupTorneos);
     }
 
     public void actualizarEstado() {
@@ -661,6 +664,89 @@ public class VentanaPrincipal extends javax.swing.JFrame {
 
         timerReloj = new Timer(1000, e -> lblReloj.setText(LocalDateTime.now().format(formato)));
         timerReloj.start();
+    }
+    
+    private JPopupMenu popupTorneos;
+
+    private void configurarMenuTorneos() {
+        popupTorneos = new JPopupMenu();
+        JMenuItem popEditar = new JMenuItem("Editar");
+        JMenuItem popEliminar = new JMenuItem("Eliminar");
+        popEditar.addActionListener(e -> editarTorneo());
+        popEliminar.addActionListener(e -> eliminarTorneo());
+        popupTorneos.add(popEditar);
+        popupTorneos.add(popEliminar);
+
+        tablaTorneos.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                mostrarPopup(e, tablaTorneos, popupTorneos);
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                mostrarPopup(e, tablaTorneos, popupTorneos);
+            }
+
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) {
+                    editarTorneo();
+                }
+            }
+        });
+    }
+    
+    private Torneo torneoSeleccionado() {
+        int fila = tablaTorneos.getSelectedRow();
+        if (fila < 0) {
+            JOptionPane.showMessageDialog(this, "Selecciona un torneo de la tabla.",
+                    "Torneos", JOptionPane.INFORMATION_MESSAGE);
+            return null;
+        }
+        return modeloTorneos.getTorneo(tablaTorneos.convertRowIndexToModel(fila));
+    }
+
+    public void nuevoTorneo() {
+        DialogoTorneo dialogo = new DialogoTorneo(this, null);
+        dialogo.setVisible(true);
+        if (dialogo.isGuardado()) {
+            refrescarTodo();
+        }
+    }
+
+    public void editarTorneo() {
+        Torneo t = torneoSeleccionado();
+        if (t == null) {
+            return;
+        }
+        DialogoTorneo dialogo = new DialogoTorneo(this, t);
+        dialogo.setVisible(true);
+        if (dialogo.isGuardado()) {
+            refrescarTodo();
+        }
+    }
+
+    public void eliminarTorneo() {
+        Torneo t = torneoSeleccionado();
+        if (t == null) {
+            return;
+        }
+        int inscritos = estadisticasDAO.equiposInscritos(t.getId());
+        String aviso = "¿Eliminar el torneo «" + t.getNombre() + "»?";
+        if (inscritos > 0) {
+            aviso += "También se borrarán sus " + inscritos + " inscripciones.";
+        }
+        int respuesta = JOptionPane.showConfirmDialog(this, aviso, "Confirmar borrado",
+                JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (respuesta == JOptionPane.YES_OPTION) {
+            if (torneoDAO.eliminar(t.getId())) {
+                refrescarTodo();
+            } else {
+                JOptionPane.showMessageDialog(this, "No se ha podido eliminar el torneo.",
+                        "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        }
     }
 
 
@@ -734,12 +820,15 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         panelBarraTorneos.add(txtBuscarTorneos);
 
         btnNuevoTorneo.setText("Nuevo");
+        btnNuevoTorneo.addActionListener(this::btnNuevoTorneoActionPerformed);
         panelBarraTorneos.add(btnNuevoTorneo);
 
         btnEditarTorneo.setText("Editar");
+        btnEditarTorneo.addActionListener(this::btnEditarTorneoActionPerformed);
         panelBarraTorneos.add(btnEditarTorneo);
 
         btnEliminarTorneo.setText("Eliminar");
+        btnEliminarTorneo.addActionListener(this::btnEliminarTorneoActionPerformed);
         panelBarraTorneos.add(btnEliminarTorneo);
 
         btnClasificacion.setText("Clasificación");
@@ -784,7 +873,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         btnEliminarInscripcion.setText("Eliminar");
         panelBarraInscripciones.add(btnEliminarInscripcion);
 
-        panelInscripciones.add(panelBarraInscripciones, java.awt.BorderLayout.CENTER);
+        panelInscripciones.add(panelBarraInscripciones, java.awt.BorderLayout.NORTH);
 
         tablaInscripciones.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -799,7 +888,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         ));
         scrollInscripciones.setViewportView(tablaInscripciones);
 
-        panelInscripciones.add(scrollInscripciones, java.awt.BorderLayout.PAGE_START);
+        panelInscripciones.add(scrollInscripciones, java.awt.BorderLayout.CENTER);
 
         tabbedPane.addTab("Inscripciones", panelInscripciones);
 
@@ -837,6 +926,18 @@ public class VentanaPrincipal extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnNuevoTorneoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNuevoTorneoActionPerformed
+        nuevoTorneo();
+    }//GEN-LAST:event_btnNuevoTorneoActionPerformed
+
+    private void btnEditarTorneoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarTorneoActionPerformed
+        editarTorneo();
+    }//GEN-LAST:event_btnEditarTorneoActionPerformed
+
+    private void btnEliminarTorneoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarTorneoActionPerformed
+        eliminarTorneo();
+    }//GEN-LAST:event_btnEliminarTorneoActionPerformed
 
     
 
