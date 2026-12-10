@@ -25,6 +25,7 @@ import javax.swing.table.TableRowSorter;
 import com.formdev.flatlaf.FlatDarkLaf;
 import com.formdev.flatlaf.FlatLightLaf;
 import es.izquierdofp.tourneymanager.datos.JugadorDAO;
+import es.izquierdofp.tourneymanager.modelo.Inscripcion;
 import es.izquierdofp.tourneymanager.modelo.Jugador;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
@@ -136,6 +137,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         tablaInscripciones.setDefaultRenderer(String.class, renderer);
         tablaInscripciones.setDefaultRenderer(Integer.class, renderer);
         prepararTabla(tablaInscripciones);
+        configurarMenuInscripciones();
     }
     
      private void prepararTabla(JTable tabla) {
@@ -647,6 +649,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         SwingUtilities.updateComponentTreeUI(popupEquipos);
         SwingUtilities.updateComponentTreeUI(popupJugadores);
         SwingUtilities.updateComponentTreeUI(popupTorneos);
+        SwingUtilities.updateComponentTreeUI(popupInscripciones);
     }
 
     public void actualizarEstado() {
@@ -654,6 +657,88 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         lblEstado2.setText("Torneos: " + torneoDAO.contar());
         lblEstado3.setText("Premio total: " + formatoEuros.format(estadisticasDAO.premioTotal()));
         lblEstado4.setText("Inscripciones: " + inscripcionDAO.contar());
+    }
+    private JPopupMenu popupInscripciones;
+
+    /** Menú contextual (clic derecho) y doble clic para editar en la tabla de inscripciones. */
+    private void configurarMenuInscripciones() {
+        popupInscripciones = new JPopupMenu();
+        JMenuItem popEditar = new JMenuItem("Editar posición");
+        JMenuItem popEliminar = new JMenuItem("Eliminar");
+        popEditar.addActionListener(e -> editarInscripcion());
+        popEliminar.addActionListener(e -> eliminarInscripcion());
+        popupInscripciones.add(popEditar);
+        popupInscripciones.add(popEliminar);
+
+        tablaInscripciones.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                mostrarPopup(e, tablaInscripciones, popupInscripciones);
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                mostrarPopup(e, tablaInscripciones, popupInscripciones);
+            }
+
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) {
+                    editarInscripcion();
+                }
+            }
+        });
+    }
+
+    private Inscripcion inscripcionSeleccionada() {
+        int fila = tablaInscripciones.getSelectedRow();
+        if (fila < 0) {
+            JOptionPane.showMessageDialog(this, "Selecciona una inscripción de la tabla.",
+                    "Inscripciones", JOptionPane.INFORMATION_MESSAGE);
+            return null;
+        }
+        return modeloInscripciones.getInscripcion(tablaInscripciones.convertRowIndexToModel(fila));
+    }
+
+    public void nuevaInscripcion() {
+        DialogoInscripcion dialogo = new DialogoInscripcion(this, null);
+        dialogo.setVisible(true);
+        if (dialogo.isGuardado()) {
+            refrescarTodo();
+        }
+    }
+
+    public void editarInscripcion() {
+        Inscripcion i = inscripcionSeleccionada();
+        if (i == null) {
+            return;
+        }
+        DialogoInscripcion dialogo = new DialogoInscripcion(this, i);
+        dialogo.setVisible(true);
+        if (dialogo.isGuardado()) {
+            refrescarTodo();
+        }
+    }
+
+    public void eliminarInscripcion() {
+        Inscripcion i = inscripcionSeleccionada();
+        if (i == null) {
+            return;
+        }
+        int fila = tablaInscripciones.getSelectedRow();
+        String equipo = String.valueOf(tablaInscripciones.getValueAt(fila, 2));
+        String torneo = String.valueOf(tablaInscripciones.getValueAt(fila, 0));
+        int respuesta = JOptionPane.showConfirmDialog(this,
+                "¿Quitar a " + equipo + " del torneo " + torneo + "?", "Confirmar borrado",
+                JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (respuesta == JOptionPane.YES_OPTION) {
+            if (inscripcionDAO.eliminar(i.getId())) {
+                refrescarTodo();
+            } else {
+                JOptionPane.showMessageDialog(this, "No se ha podido eliminar la inscripción.",
+                        "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        }
     }
 
     private void iniciarReloj() {
@@ -748,7 +833,6 @@ public class VentanaPrincipal extends javax.swing.JFrame {
             }
         }
     }
-
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -865,12 +949,15 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         panelBarraInscripciones.add(txtBuscarInscripciones);
 
         btnNuevaInscripcion.setText("Inscribir equipo");
+        btnNuevaInscripcion.addActionListener(this::btnNuevaInscripcionActionPerformed);
         panelBarraInscripciones.add(btnNuevaInscripcion);
 
         btnEditarInscripcion.setText("Editar posición");
+        btnEditarInscripcion.addActionListener(this::btnEditarInscripcionActionPerformed);
         panelBarraInscripciones.add(btnEditarInscripcion);
 
         btnEliminarInscripcion.setText("Eliminar");
+        btnEliminarInscripcion.addActionListener(this::btnEliminarInscripcionActionPerformed);
         panelBarraInscripciones.add(btnEliminarInscripcion);
 
         panelInscripciones.add(panelBarraInscripciones, java.awt.BorderLayout.NORTH);
@@ -938,6 +1025,18 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     private void btnEliminarTorneoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarTorneoActionPerformed
         eliminarTorneo();
     }//GEN-LAST:event_btnEliminarTorneoActionPerformed
+
+    private void btnNuevaInscripcionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNuevaInscripcionActionPerformed
+        nuevaInscripcion();
+    }//GEN-LAST:event_btnNuevaInscripcionActionPerformed
+
+    private void btnEditarInscripcionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarInscripcionActionPerformed
+        editarInscripcion();
+    }//GEN-LAST:event_btnEditarInscripcionActionPerformed
+
+    private void btnEliminarInscripcionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarInscripcionActionPerformed
+        eliminarInscripcion();
+    }//GEN-LAST:event_btnEliminarInscripcionActionPerformed
 
     
 
