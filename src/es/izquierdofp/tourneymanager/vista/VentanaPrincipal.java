@@ -25,6 +25,37 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.TableModel;
 import javax.swing.table.TableRowSorter;
+// Imports de la parte de Equipos/Jugadores, menús, tema y reloj (Abenia)
+import com.formdev.flatlaf.FlatDarkLaf;
+import com.formdev.flatlaf.FlatLightLaf;
+import es.izquierdofp.tourneymanager.datos.JugadorDAO;
+import es.izquierdofp.tourneymanager.modelo.Jugador;
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.FlowLayout;
+import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import javax.swing.BorderFactory;
+import javax.swing.ButtonGroup;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JMenu;
+import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
+import javax.swing.JRadioButtonMenuItem;
+import javax.swing.JScrollPane;
+import javax.swing.JSplitPane;
+import javax.swing.KeyStroke;
+import javax.swing.SwingUtilities;
+import javax.swing.Timer;
+import javax.swing.UIManager;
+import javax.swing.UnsupportedLookAndFeelException;
 
 /**
  *
@@ -50,6 +81,21 @@ public class VentanaPrincipal extends javax.swing.JFrame {
 
     private final NumberFormat formatoEuros = NumberFormat.getCurrencyInstance(Locale.of("es", "ES"));
 
+    // ---- Pestaña Equipos (maestro-detalle), menús propios y reloj (Abenia) ----
+    private final JugadorDAO jugadorDAO = new JugadorDAO();
+    private final EquipoTableModel modeloEquipos = new EquipoTableModel();
+    private final JugadorTableModel modeloJugadores = new JugadorTableModel();
+
+    private JTextField txtBuscarEquipos;
+    private JTable tablaEquipos;
+    private JTable tablaJugadores;
+    private JPanel panelDetalle;          // CardLayout: "vacio" o "jugadores"
+    private CardLayout cartasDetalle;
+    private JPopupMenu popupEquipos;
+    private JPopupMenu popupJugadores;
+    private JLabel lblReloj;
+    private Timer timerReloj;
+
     public VentanaPrincipal() {
         initComponents();
         configurarVentana();
@@ -57,6 +103,11 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         configurarTablaInscripciones();
         configurarBuscadores();
         refrescarTodo();
+        // Parte de Abenia
+        construirPestanaEquipos();
+        configurarMenusPropios();
+        iniciarReloj();
+        cargarEquipos();
     }
     
     private void configurarVentana() {
@@ -157,11 +208,501 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         modeloInscripciones.setDatos(inscripcionDAO.listar(), torneos, nombresEquipos);
     }
 
+
+    // =====================================================================
+    //  PESTAÑA EQUIPOS (maestro-detalle) · Abenia
+    // =====================================================================
+
+    // Rellena el panelEquipos del .form: arriba equipos, abajo sus jugadores
+    private void construirPestanaEquipos() {
+        // --- Parte de arriba: buscador + botones + tabla de equipos ---
+        txtBuscarEquipos = new JTextField(20);
+        txtBuscarEquipos.setToolTipText("Busca por nombre o ciudad");
+        txtBuscarEquipos.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                cargarEquipos();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                cargarEquipos();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                cargarEquipos();
+            }
+        });
+
+        JButton btnNuevoEquipo = new JButton("Nuevo equipo");
+        JButton btnEditarEquipo = new JButton("Editar");
+        JButton btnEliminarEquipo = new JButton("Eliminar");
+        btnNuevoEquipo.addActionListener(e -> nuevoEquipo());
+        btnEditarEquipo.addActionListener(e -> editarEquipo());
+        btnEliminarEquipo.addActionListener(e -> eliminarEquipo());
+
+        JPanel barraEquipos = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        barraEquipos.add(new JLabel("Buscar:"));
+        barraEquipos.add(txtBuscarEquipos);
+        barraEquipos.add(btnNuevoEquipo);
+        barraEquipos.add(btnEditarEquipo);
+        barraEquipos.add(btnEliminarEquipo);
+
+        tablaEquipos = new JTable(modeloEquipos);
+        tablaEquipos.setAutoCreateRowSorter(true);
+        tablaEquipos.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tablaEquipos.setRowHeight(24);
+        // Al cambiar la selección se actualiza el detalle de abajo
+        tablaEquipos.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                mostrarJugadoresDelEquipo();
+            }
+        });
+
+        JPanel panelMaestro = new JPanel(new BorderLayout());
+        panelMaestro.add(barraEquipos, BorderLayout.NORTH);
+        panelMaestro.add(new JScrollPane(tablaEquipos), BorderLayout.CENTER);
+
+        // --- Parte de abajo: jugadores del equipo seleccionado ---
+        tablaJugadores = new JTable(modeloJugadores);
+        tablaJugadores.setAutoCreateRowSorter(true);
+        tablaJugadores.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tablaJugadores.setRowHeight(24);
+
+        JButton btnAnyadirJugador = new JButton("Añadir");
+        JButton btnEditarJugador = new JButton("Editar");
+        JButton btnQuitarJugador = new JButton("Quitar");
+        btnAnyadirJugador.addActionListener(e -> anyadirJugador());
+        btnEditarJugador.addActionListener(e -> editarJugador());
+        btnQuitarJugador.addActionListener(e -> quitarJugador());
+
+        JPanel barraJugadores = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        barraJugadores.add(btnAnyadirJugador);
+        barraJugadores.add(btnEditarJugador);
+        barraJugadores.add(btnQuitarJugador);
+
+        JPanel panelJugadores = new JPanel(new BorderLayout());
+        panelJugadores.add(barraJugadores, BorderLayout.NORTH);
+        panelJugadores.add(new JScrollPane(tablaJugadores), BorderLayout.CENTER);
+
+        // CardLayout: sin equipo seleccionado se enseña un panel vacío
+        cartasDetalle = new CardLayout();
+        panelDetalle = new JPanel(cartasDetalle);
+        panelDetalle.add(new JPanel(), "vacio");
+        panelDetalle.add(panelJugadores, "jugadores");
+
+        JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, panelMaestro, panelDetalle);
+        split.setResizeWeight(0.55);
+        split.setDividerLocation(280);
+
+        // Cambiamos el layout vacío del .form por un BorderLayout con el split
+        panelEquipos.removeAll();
+        panelEquipos.setLayout(new BorderLayout());
+        panelEquipos.add(split, BorderLayout.CENTER);
+
+        configurarPopups();
+    }
+
+    // Menú contextual (clic derecho) y doble clic en las dos tablas
+    private void configurarPopups() {
+        popupEquipos = new JPopupMenu();
+        JMenuItem popEditarEquipo = new JMenuItem("Editar");
+        JMenuItem popEliminarEquipo = new JMenuItem("Eliminar");
+        popEditarEquipo.addActionListener(e -> editarEquipo());
+        popEliminarEquipo.addActionListener(e -> eliminarEquipo());
+        popupEquipos.add(popEditarEquipo);
+        popupEquipos.add(popEliminarEquipo);
+
+        popupJugadores = new JPopupMenu();
+        JMenuItem popEditarJugador = new JMenuItem("Editar");
+        JMenuItem popEliminarJugador = new JMenuItem("Eliminar");
+        popEditarJugador.addActionListener(e -> editarJugador());
+        popEliminarJugador.addActionListener(e -> quitarJugador());
+        popupJugadores.add(popEditarJugador);
+        popupJugadores.add(popEliminarJugador);
+
+        tablaEquipos.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                mostrarPopup(e, tablaEquipos, popupEquipos);
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                mostrarPopup(e, tablaEquipos, popupEquipos);
+            }
+
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) {
+                    editarEquipo();
+                }
+            }
+        });
+
+        tablaJugadores.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                mostrarPopup(e, tablaJugadores, popupJugadores);
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                mostrarPopup(e, tablaJugadores, popupJugadores);
+            }
+
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) {
+                    editarJugador();
+                }
+            }
+        });
+    }
+
+    // Selecciona la fila pulsada con el botón derecho y abre el menú.
+    // (isPopupTrigger se comprueba en pressed y released porque depende del SO)
+    private void mostrarPopup(MouseEvent e, JTable tabla, JPopupMenu popup) {
+        if (!e.isPopupTrigger()) {
+            return;
+        }
+        int fila = tabla.rowAtPoint(e.getPoint());
+        if (fila < 0) {
+            return;
+        }
+        tabla.setRowSelectionInterval(fila, fila);
+        popup.show(tabla, e.getX(), e.getY());
+    }
+
+    // Carga los equipos: todos, o los que coinciden con el buscador
+    private void cargarEquipos() {
+        String texto = txtBuscarEquipos.getText().trim();
+        if (texto.isEmpty()) {
+            modeloEquipos.setEquipos(equipoDAO.listar());
+        } else {
+            modeloEquipos.setEquipos(equipoDAO.buscar(texto));
+        }
+        mostrarJugadoresDelEquipo();
+    }
+
+    // Equipo de la fila seleccionada (convertimos índice vista -> modelo por el sorter)
+    private Equipo getEquipoSeleccionado() {
+        int fila = tablaEquipos.getSelectedRow();
+        if (fila < 0) {
+            return null;
+        }
+        return modeloEquipos.getEquipo(tablaEquipos.convertRowIndexToModel(fila));
+    }
+
+    private Jugador getJugadorSeleccionado() {
+        int fila = tablaJugadores.getSelectedRow();
+        if (fila < 0) {
+            return null;
+        }
+        return modeloJugadores.getJugador(tablaJugadores.convertRowIndexToModel(fila));
+    }
+
+    // Vuelve a seleccionar un equipo por su id (tras guardar)
+    private void seleccionarEquipo(int id) {
+        for (int i = 0; i < modeloEquipos.getRowCount(); i++) {
+            if (modeloEquipos.getEquipo(i).getId() == id) {
+                int filaVista = tablaEquipos.convertRowIndexToView(i);
+                if (filaVista >= 0) {
+                    tablaEquipos.setRowSelectionInterval(filaVista, filaVista);
+                    tablaEquipos.scrollRectToVisible(tablaEquipos.getCellRect(filaVista, 0, true));
+                }
+                return;
+            }
+        }
+    }
+
+    // Detalle: jugadores del equipo seleccionado, o panel vacío si no hay ninguno
+    private void mostrarJugadoresDelEquipo() {
+        Equipo eq = getEquipoSeleccionado();
+        if (eq == null) {
+            modeloJugadores.setJugadores(new java.util.ArrayList<>());
+            panelDetalle.setBorder(null);   // sin título: el panel queda totalmente vacío
+            cartasDetalle.show(panelDetalle, "vacio");
+            return;
+        }
+        modeloJugadores.setJugadores(jugadorDAO.listarPorEquipo(eq.getId()));
+        panelDetalle.setBorder(BorderFactory.createTitledBorder("Jugadores de " + eq.getNombre()
+                + " (" + modeloJugadores.getRowCount() + "/7)"));
+        cartasDetalle.show(panelDetalle, "jugadores");
+    }
+
+    // ---------- Altas, ediciones y bajas de equipos ----------
+    private void nuevoEquipo() {
+        DialogoEquipo dlg = new DialogoEquipo(this, null);
+        dlg.setVisible(true);
+        if (dlg.isGuardado()) {
+            cargarEquipos();
+            seleccionarEquipo(dlg.getEquipo().getId());
+            refrescarTodo();   // barra de estado (y la pestaña Inscripciones muestra nombres de equipo)
+        }
+    }
+
+    private void editarEquipo() {
+        Equipo eq = getEquipoSeleccionado();
+        if (eq == null) {
+            JOptionPane.showMessageDialog(this, "Selecciona un equipo de la tabla.");
+            return;
+        }
+        // Editamos una copia recién leída de la BD por si se cancela el diálogo
+        Equipo copia = equipoDAO.obtener(eq.getId());
+        if (copia == null) {
+            JOptionPane.showMessageDialog(this, "El equipo ya no existe.", "Error", JOptionPane.ERROR_MESSAGE);
+            cargarEquipos();
+            return;
+        }
+        DialogoEquipo dlg = new DialogoEquipo(this, copia);
+        dlg.setVisible(true);
+        if (dlg.isGuardado()) {
+            cargarEquipos();
+            seleccionarEquipo(copia.getId());
+            refrescarTodo();   // si cambia el nombre, también cambia en Inscripciones
+        }
+    }
+
+    private void eliminarEquipo() {
+        Equipo eq = getEquipoSeleccionado();
+        if (eq == null) {
+            JOptionPane.showMessageDialog(this, "Selecciona un equipo de la tabla.");
+            return;
+        }
+        int resp = JOptionPane.showConfirmDialog(this,
+                "¿Eliminar el equipo \"" + eq.getNombre() + "\"?\n"
+                + "También se borrarán sus jugadores y sus inscripciones en torneos.",
+                "Confirmar borrado", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (resp != JOptionPane.YES_OPTION) {
+            return;
+        }
+        if (!equipoDAO.eliminar(eq.getId())) {
+            JOptionPane.showMessageDialog(this, "No se ha podido eliminar el equipo.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        cargarEquipos();
+        refrescarTodo();   // las inscripciones del equipo también se han borrado (y actualiza la barra)
+    }
+
+    // ---------- Altas, ediciones y bajas de jugadores ----------
+    private void anyadirJugador() {
+        Equipo eq = getEquipoSeleccionado();
+        if (eq == null) {
+            return;
+        }
+        DialogoJugador dlg = new DialogoJugador(this, eq.getId(), null);
+        dlg.setVisible(true);
+        if (dlg.isGuardado()) {
+            mostrarJugadoresDelEquipo();
+            actualizarEstado();
+        }
+    }
+
+    private void editarJugador() {
+        Jugador j = getJugadorSeleccionado();
+        if (j == null) {
+            JOptionPane.showMessageDialog(this, "Selecciona un jugador de la tabla.");
+            return;
+        }
+        Jugador copia = jugadorDAO.obtener(j.getId());
+        if (copia == null) {
+            JOptionPane.showMessageDialog(this, "El jugador ya no existe.", "Error", JOptionPane.ERROR_MESSAGE);
+            mostrarJugadoresDelEquipo();
+            return;
+        }
+        DialogoJugador dlg = new DialogoJugador(this, copia.getEquipoId(), copia);
+        dlg.setVisible(true);
+        if (dlg.isGuardado()) {
+            mostrarJugadoresDelEquipo();
+            actualizarEstado();
+        }
+    }
+
+    private void quitarJugador() {
+        Jugador j = getJugadorSeleccionado();
+        if (j == null) {
+            JOptionPane.showMessageDialog(this, "Selecciona un jugador de la tabla.");
+            return;
+        }
+        int resp = JOptionPane.showConfirmDialog(this,
+                "¿Quitar al jugador \"" + j.getNick() + "\" (" + j.getNombre() + ")?",
+                "Confirmar borrado", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (resp != JOptionPane.YES_OPTION) {
+            return;
+        }
+        if (!jugadorDAO.eliminar(j.getId())) {
+            JOptionPane.showMessageDialog(this, "No se ha podido quitar al jugador.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        mostrarJugadoresDelEquipo();
+        actualizarEstado();
+    }
+
+    // =====================================================================
+    //  MENÚS PROPIOS, TEMA, RANKING, BARRA DE ESTADO Y RELOJ · Abenia
+    // =====================================================================
+
+    private void configurarMenusPropios() {
+        // Edición > Nuevo (Ctrl+N), Editar (Ctrl+E), Eliminar (Supr)
+        // Actúan sobre la pestaña que esté abierta
+        JMenuItem mniNuevo = new JMenuItem("Nuevo");
+        mniNuevo.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_N, InputEvent.CTRL_DOWN_MASK));
+        mniNuevo.addActionListener(e -> accionNuevo());
+        menuEdicion.add(mniNuevo);
+
+        JMenuItem mniEditar = new JMenuItem("Editar");
+        mniEditar.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_E, InputEvent.CTRL_DOWN_MASK));
+        mniEditar.addActionListener(e -> accionEditar());
+        menuEdicion.add(mniEditar);
+
+        JMenuItem mniEliminar = new JMenuItem("Eliminar");
+        mniEliminar.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_DELETE, 0));
+        mniEliminar.addActionListener(e -> accionEliminar());
+        menuEdicion.add(mniEliminar);
+
+        menuEdicion.addSeparator();
+
+        // Edición > Catálogos...
+        JMenuItem mniCatalogos = new JMenuItem("Catálogos...");
+        mniCatalogos.addActionListener(e -> abrirCatalogos());
+        menuEdicion.add(mniCatalogos);
+
+        // Ver > Tema > Claro / Oscuro
+        JMenu menuTema = new JMenu("Tema");
+        JRadioButtonMenuItem mniClaro = new JRadioButtonMenuItem("Claro");
+        JRadioButtonMenuItem mniOscuro = new JRadioButtonMenuItem("Oscuro");
+        ButtonGroup grupoTema = new ButtonGroup();
+        grupoTema.add(mniClaro);
+        grupoTema.add(mniOscuro);
+        // Main arranca con FlatDarkLaf
+        if (UIManager.getLookAndFeel() instanceof FlatLightLaf) {
+            mniClaro.setSelected(true);
+        } else {
+            mniOscuro.setSelected(true);
+        }
+        mniClaro.addActionListener(e -> cambiarTema(false));
+        mniOscuro.addActionListener(e -> cambiarTema(true));
+        menuTema.add(mniClaro);
+        menuTema.add(mniOscuro);
+        menuVer.add(menuTema);
+
+        // Ver > Ranking global (funcionalidad propia)
+        JMenuItem mniRanking = new JMenuItem("Ranking global");
+        mniRanking.addActionListener(e -> new DialogoRanking(this).setVisible(true));
+        menuVer.add(mniRanking);
+
+        // Ayuda > Acerca de
+        JMenuItem mniAcercaDe = new JMenuItem("Acerca de");
+        mniAcercaDe.addActionListener(e -> mostrarAcercaDe());
+        menuAyuda.add(mniAcercaDe);
+    }
+
+    private void mostrarAcercaDe() {
+        JOptionPane.showMessageDialog(this,
+                "<html><b>TourneyManager 1.0</b><br>"
+                + "Gestor de torneos de eSports · Aragón eSports Club<br><br>"
+                + "Trabajo Nº2 · Desarrollo de Interfaces · 2º DAM<br>"
+                + "Izquierdo FP · Curso 2026-2027<br><br>"
+                + "Autores: Héctor Abenia Cámara y Sergio Sarasa<br>"
+                + "Java Swing · SQLite · FlatLaf</html>",
+                "Acerca de TourneyManager", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    // Edición > Nuevo / Editar / Eliminar según la pestaña activa.
+    // En Torneos e Inscripciones se pulsan sus botones (doClick), así se
+    // ejecuta lo mismo que si el usuario hiciera clic en ellos.
+    private void accionNuevo() {
+        java.awt.Component pestana = tabbedPane.getSelectedComponent();
+        if (pestana == panelEquipos) {
+            nuevoEquipo();
+        } else if (pestana == panelTorneos) {
+            btnNuevoTorneo.doClick();
+        } else if (pestana == panelInscripciones) {
+            btnNuevaInscripcion.doClick();
+        }
+    }
+
+    private void accionEditar() {
+        java.awt.Component pestana = tabbedPane.getSelectedComponent();
+        if (pestana == panelEquipos) {
+            // Si el foco está en la tabla de jugadores, se edita el jugador
+            if (tablaJugadores.isFocusOwner() && tablaJugadores.getSelectedRow() >= 0) {
+                editarJugador();
+            } else {
+                editarEquipo();
+            }
+        } else if (pestana == panelTorneos) {
+            btnEditarTorneo.doClick();
+        } else if (pestana == panelInscripciones) {
+            btnEditarInscripcion.doClick();
+        }
+    }
+
+    private void accionEliminar() {
+        java.awt.Component pestana = tabbedPane.getSelectedComponent();
+        if (pestana == panelEquipos) {
+            if (tablaJugadores.isFocusOwner() && tablaJugadores.getSelectedRow() >= 0) {
+                quitarJugador();
+            } else {
+                eliminarEquipo();
+            }
+        } else if (pestana == panelTorneos) {
+            btnEliminarTorneo.doClick();
+        } else if (pestana == panelInscripciones) {
+            btnEliminarInscripcion.doClick();
+        }
+    }
+
+    private void abrirCatalogos() {
+        DialogoCatalogos dlg = new DialogoCatalogos(this);
+        dlg.setVisible(true);
+        if (dlg.isHuboCambios()) {
+            // Puede haber cambiado el nombre de un rol o de un juego
+            modeloJugadores.cargarRoles();
+            mostrarJugadoresDelEquipo();
+            refrescarTodo();
+        }
+    }
+
+    // Cambia entre FlatLaf claro y oscuro sin reiniciar la aplicación
+    private void cambiarTema(boolean oscuro) {
+        try {
+            if (oscuro) {
+                UIManager.setLookAndFeel(new FlatDarkLaf());
+            } else {
+                UIManager.setLookAndFeel(new FlatLightLaf());
+            }
+        } catch (UnsupportedLookAndFeelException ex) {
+            JOptionPane.showMessageDialog(this, "No se ha podido cambiar el tema.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        SwingUtilities.updateComponentTreeUI(this);
+        // Los menús contextuales no están dentro de la ventana: hay que actualizarlos aparte
+        SwingUtilities.updateComponentTreeUI(popupEquipos);
+        SwingUtilities.updateComponentTreeUI(popupJugadores);
+    }
+
     public void actualizarEstado() {
         lblEstado1.setText("Equipos: " + equipoDAO.contar());
         lblEstado2.setText("Torneos: " + torneoDAO.contar());
         lblEstado3.setText("Premio total: " + formatoEuros.format(estadisticasDAO.premioTotal()));
         lblEstado4.setText("Inscripciones: " + inscripcionDAO.contar());
+    }
+
+    // Reloj en la barra de estado con javax.swing.Timer (se ejecuta en el EDT)
+    private void iniciarReloj() {
+        final DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy  HH:mm:ss");
+        lblReloj = new JLabel();
+        lblReloj.setText(LocalDateTime.now().format(formato));
+        panelEstado.add(lblReloj);
+
+        timerReloj = new Timer(1000, e -> lblReloj.setText(LocalDateTime.now().format(formato)));
+        timerReloj.start();
     }
 
 

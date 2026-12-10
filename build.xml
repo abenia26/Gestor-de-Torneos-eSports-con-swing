@@ -70,4 +70,78 @@
     nbproject/build-impl.xml file. 
 
     -->
+
+    <!-- ============================================================
+         DISTRIBUCIÓN (RA7)
+         ============================================================ -->
+
+    <!-- Datos de la aplicación para el JAR y el instalador -->
+    <property name="app.nombre" value="TourneyManager"/>
+    <property name="app.version" value="1.0.0"/>
+    <property name="app.main" value="es.izquierdofp.tourneymanager.Main"/>
+    <property name="app.jar.completo" value="${app.nombre}-1.0.jar"/>
+
+    <!-- Se ejecuta solo después de cada "Build": crea dist/TourneyManager-1.0.jar
+         con FlatLaf y sqlite-jdbc dentro, para que arranque sin la carpeta lib/ -->
+    <target name="-post-jar">
+        <jar destfile="${dist.dir}/${app.jar.completo}" duplicate="preserve" filesetmanifest="skip">
+            <!-- nuestras clases -->
+            <zipfileset src="${dist.jar}" excludes="META-INF/MANIFEST.MF"/>
+            <!-- las librerías de lib/ (sin su manifiesto ni firmas) -->
+            <zipfileset src="${file.reference.flatlaf-3.7.2.jar}"
+                        excludes="META-INF/MANIFEST.MF,META-INF/*.SF,META-INF/*.DSA,META-INF/*.RSA,module-info.class"/>
+            <zipfileset src="${file.reference.sqlite-jdbc-3.54.1.0.jar}"
+                        excludes="META-INF/MANIFEST.MF,META-INF/*.SF,META-INF/*.DSA,META-INF/*.RSA,module-info.class"/>
+            <manifest>
+                <attribute name="Main-Class" value="${app.main}"/>
+                <attribute name="Multi-Release" value="true"/>
+                <attribute name="Implementation-Title" value="${app.nombre}"/>
+                <attribute name="Implementation-Version" value="${app.version}"/>
+            </manifest>
+        </jar>
+        <echo level="info">JAR con dependencias: ${dist.dir}/${app.jar.completo}</echo>
+    </target>
+
+    <!-- Run Target > instalador: Clean and Build + imagen de aplicación con jpackage
+         (incluye el JRE recortado en runtime\) + instalador con Inno Setup si está instalado.
+         Usa el jpackage del JDK con el que se ejecuta Ant; se puede cambiar con
+         -Djpackage.jdk=C:\ruta\al\jdk -->
+    <property name="jpackage.jdk" value="${java.home}"/>
+    <property name="iscc.exe" value="C:/Program Files (x86)/Inno Setup 6/ISCC.exe"/>
+
+    <target name="instalador" depends="clean,jar" description="Crea la app-image y el instalador de Windows">
+        <property name="jpackage.dir" value="${dist.dir}/jpackage"/>
+        <delete dir="${jpackage.dir}"/>
+        <mkdir dir="${jpackage.dir}/entrada"/>
+        <!-- jpackage mete en app\ todo lo que haya en la carpeta de entrada: solo el JAR completo -->
+        <copy file="${dist.dir}/${app.jar.completo}" todir="${jpackage.dir}/entrada"/>
+
+        <exec executable="${jpackage.jdk}/bin/jpackage" failonerror="true">
+            <arg value="--type"/>             <arg value="app-image"/>
+            <arg value="--name"/>             <arg value="${app.nombre}"/>
+            <arg value="--app-version"/>      <arg value="${app.version}"/>
+            <arg value="--vendor"/>           <arg value="Hector Abenia y Sergio Sarasa"/>
+            <arg value="--description"/>      <arg value="Gestor de torneos de eSports"/>
+            <arg value="--icon"/>             <arg file="recursos/icono.ico"/>
+            <arg value="--input"/>            <arg file="${jpackage.dir}/entrada"/>
+            <arg value="--main-jar"/>         <arg value="${app.jar.completo}"/>
+            <arg value="--main-class"/>       <arg value="${app.main}"/>
+            <arg value="--add-modules"/>      <arg value="java.base,java.desktop,java.sql,java.logging,jdk.localedata"/>
+            <arg value="--jlink-options"/>    <arg value="--strip-debug --no-man-pages --no-header-files"/>
+            <arg value="--dest"/>             <arg file="${jpackage.dir}"/>
+        </exec>
+        <delete dir="${jpackage.dir}/entrada"/>
+        <echo level="info">Imagen de aplicación: ${jpackage.dir}/${app.nombre}</echo>
+
+        <!-- Si Inno Setup está instalado, compila instalador.iss -->
+        <available file="${iscc.exe}" property="iscc.instalado"/>
+        <antcall target="-inno-setup"/>
+    </target>
+
+    <target name="-inno-setup" if="iscc.instalado">
+        <exec executable="${iscc.exe}" failonerror="true">
+            <arg file="instalador.iss"/>
+        </exec>
+        <echo level="info">Instalador: ${dist.dir}/${app.nombre}-${app.version}-setup.exe</echo>
+    </target>
 </project>
