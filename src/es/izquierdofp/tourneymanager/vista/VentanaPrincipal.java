@@ -9,8 +9,21 @@ import es.izquierdofp.tourneymanager.datos.EstadisticasDAO;
 import es.izquierdofp.tourneymanager.datos.InscripcionDAO;
 import es.izquierdofp.tourneymanager.datos.JuegoDAO;
 import es.izquierdofp.tourneymanager.datos.TorneoDAO;
+import es.izquierdofp.tourneymanager.modelo.Equipo;
+import es.izquierdofp.tourneymanager.modelo.Juego;
+import es.izquierdofp.tourneymanager.modelo.Torneo;
 import java.text.NumberFormat;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
+import java.util.regex.Pattern;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
+import javax.swing.RowFilter;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.table.TableModel;
 import javax.swing.table.TableRowSorter;
 
 /**
@@ -50,25 +63,105 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         setTitle("TourneyManager · Aragón eSports Club");
         setSize(1000, 620);
         setLocationRelativeTo(null);
-        lblLeyendaTorneos.setText("<html>&nbsp;&nbsp;<font color='#8c8c8c'>● Pasado</font>"
-                + "&nbsp;&nbsp;<font color='#e67e22'>● Próximos 7 días</font>"
+        lblLeyendaTorneos.setText("<html>&nbsp;&nbsp;<font color='#8c8c8c'>● Pasado</font>" 
+                + "&nbsp;&nbsp;<font color='#e67e22'>● Próximos 7 días</font>" 
                 + "&nbsp;&nbsp;<font color='#27ae60'>● Más adelante</font></html>");
     }
     
     private void configurarTablaTorneos() {
-       
+        tablaTorneos.setModel(modeloTorneos);
+        sorterTorneos = new TableRowSorter<>(modeloTorneos);
+        tablaTorneos.setRowSorter(sorterTorneos);
+
+        TorneoRenderer renderer = new TorneoRenderer();
+        tablaTorneos.setDefaultRenderer(Object.class, renderer);
+        tablaTorneos.setDefaultRenderer(String.class, renderer);
+        tablaTorneos.setDefaultRenderer(Double.class, renderer);
+        prepararTabla(tablaTorneos);
     }
     
     private void configurarTablaInscripciones() {
-        
+        tablaInscripciones.setModel(modeloInscripciones);
+        sorterInscripciones = new TableRowSorter<>(modeloInscripciones);
+        tablaInscripciones.setRowSorter(sorterInscripciones);
+
+        InscripcionRenderer renderer = new InscripcionRenderer();
+        tablaInscripciones.setDefaultRenderer(Object.class, renderer);
+        tablaInscripciones.setDefaultRenderer(String.class, renderer);
+        tablaInscripciones.setDefaultRenderer(Integer.class, renderer);
+        prepararTabla(tablaInscripciones);
+    }
+    
+     private void prepararTabla(JTable tabla) {
+        tabla.setRowHeight(26);
+        tabla.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tabla.getTableHeader().setReorderingAllowed(false);
+        tabla.setFillsViewportHeight(true);
     }
     
     private void configurarBuscadores() {
-        
+        alEscribir(txtBuscarTorneos,() -> filtrar(sorterTorneos, txtBuscarTorneos.getText(), 0, 1));
+        alEscribir(txtBuscarInscripciones,() -> filtrar(sorterInscripciones, txtBuscarInscripciones.getText(), 0, 2));
+    }
+    
+    private void alEscribir(JTextField campo, Runnable accion) {
+        campo.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                accion.run();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                accion.run();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                accion.run();
+            }
+        });
+    }
+    
+    private <M extends TableModel> void filtrar(TableRowSorter<M> sorter, String texto, int... columnas) {
+        if (texto.isBlank()) {
+            sorter.setRowFilter(null);
+        } else {
+            sorter.setRowFilter(RowFilter.regexFilter("(?i)" + Pattern.quote(texto.trim()), columnas));
+        }
     }
     
     private void refrescarTodo() {
-        
+        cargarTorneos();
+        cargarInscripciones();
+        actualizarEstado();
+    }
+    
+    private void cargarTorneos() {
+        Map<Integer, String> nombresJuegos = new HashMap<>();
+        for (Juego j : juegoDAO.listar()) {
+            nombresJuegos.put(j.getId(), j.getNombre());
+        }
+        modeloTorneos.setDatos(torneoDAO.listar(), nombresJuegos);
+    }
+
+    private void cargarInscripciones() {
+        Map<Integer, Torneo> torneos = new HashMap<>();
+        for (Torneo t : torneoDAO.listar()) {
+            torneos.put(t.getId(), t);
+        }
+        Map<Integer, String> nombresEquipos = new HashMap<>();
+        for (Equipo e : equipoDAO.listar()) {
+            nombresEquipos.put(e.getId(), e.getNombre());
+        }
+        modeloInscripciones.setDatos(inscripcionDAO.listar(), torneos, nombresEquipos);
+    }
+
+    public void actualizarEstado() {
+        lblEstado1.setText("Equipos: " + equipoDAO.contar());
+        lblEstado2.setText("Torneos: " + torneoDAO.contar());
+        lblEstado3.setText("Premio total: " + formatoEuros.format(estadisticasDAO.premioTotal()));
+        lblEstado4.setText("Inscripciones: " + inscripcionDAO.contar());
     }
 
 
@@ -246,30 +339,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new VentanaPrincipal().setVisible(true));
-    }
+    
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnClasificacion;
