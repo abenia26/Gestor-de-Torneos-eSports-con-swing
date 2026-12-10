@@ -71,23 +71,14 @@
 
     -->
 
-    <!-- ============================================================
-         DISTRIBUCIÓN (RA7)
-         ============================================================ -->
-
-    <!-- Datos de la aplicación para el JAR y el instalador -->
     <property name="app.nombre" value="TourneyManager"/>
     <property name="app.version" value="1.0.0"/>
     <property name="app.main" value="es.izquierdofp.tourneymanager.Main"/>
     <property name="app.jar.completo" value="${app.nombre}-1.0.jar"/>
 
-    <!-- Se ejecuta solo después de cada "Build": crea dist/TourneyManager-1.0.jar
-         con FlatLaf y sqlite-jdbc dentro, para que arranque sin la carpeta lib/ -->
     <target name="-post-jar">
         <jar destfile="${dist.dir}/${app.jar.completo}" duplicate="preserve" filesetmanifest="skip">
-            <!-- nuestras clases -->
             <zipfileset src="${dist.jar}" excludes="META-INF/MANIFEST.MF"/>
-            <!-- las librerías de lib/ (sin su manifiesto ni firmas) -->
             <zipfileset src="${file.reference.flatlaf-3.7.2.jar}"
                         excludes="META-INF/MANIFEST.MF,META-INF/*.SF,META-INF/*.DSA,META-INF/*.RSA,module-info.class"/>
             <zipfileset src="${file.reference.sqlite-jdbc-3.54.1.0.jar}"
@@ -102,18 +93,17 @@
         <echo level="info">JAR con dependencias: ${dist.dir}/${app.jar.completo}</echo>
     </target>
 
-    <!-- Run Target > instalador: Clean and Build + imagen de aplicación con jpackage
-         (incluye el JRE recortado en runtime\) + instalador con Inno Setup si está instalado.
-         Usa el jpackage del JDK con el que se ejecuta Ant; se puede cambiar con
-         -Djpackage.jdk=C:\ruta\al\jdk -->
     <property name="jpackage.jdk" value="${java.home}"/>
+    <property environment="env"/>
+    <condition property="iscc.exe" value="${env.LOCALAPPDATA}/Programs/Inno Setup 6/ISCC.exe">
+        <available file="${env.LOCALAPPDATA}/Programs/Inno Setup 6/ISCC.exe"/>
+    </condition>
     <property name="iscc.exe" value="C:/Program Files (x86)/Inno Setup 6/ISCC.exe"/>
 
     <target name="instalador" depends="clean,jar" description="Crea la app-image y el instalador de Windows">
         <property name="jpackage.dir" value="${dist.dir}/jpackage"/>
         <delete dir="${jpackage.dir}"/>
         <mkdir dir="${jpackage.dir}/entrada"/>
-        <!-- jpackage mete en app\ todo lo que haya en la carpeta de entrada: solo el JAR completo -->
         <copy file="${dist.dir}/${app.jar.completo}" todir="${jpackage.dir}/entrada"/>
 
         <exec executable="${jpackage.jdk}/bin/jpackage" failonerror="true">
@@ -133,7 +123,6 @@
         <delete dir="${jpackage.dir}/entrada"/>
         <echo level="info">Imagen de aplicación: ${jpackage.dir}/${app.nombre}</echo>
 
-        <!-- Si Inno Setup está instalado, compila instalador.iss -->
         <available file="${iscc.exe}" property="iscc.instalado"/>
         <antcall target="-inno-setup"/>
     </target>
