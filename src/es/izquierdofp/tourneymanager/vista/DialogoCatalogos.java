@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package es.izquierdofp.tourneymanager.vista;
 
 import es.izquierdofp.tourneymanager.datos.JuegoDAO;
@@ -24,8 +20,6 @@ import javax.swing.JScrollPane;
 import javax.swing.ListSelectionModel;
 
 /**
- * Diálogo modal (Edición > Catálogos) para gestionar las tablas auxiliares
- * juego y rol: añadir, renombrar y borrar.
  *
  * @author Abenia
  */
@@ -82,7 +76,6 @@ public class DialogoCatalogos extends JDialog {
         add(pCerrar, BorderLayout.SOUTH);
     }
 
-    // Panel con título, la lista y sus tres botones debajo
     private JPanel crearPanel(String titulo, JList<?> lista, JButton btnAnyadir, JButton btnRenombrar, JButton btnBorrar) {
         lista.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         JScrollPane scroll = new JScrollPane(lista);
@@ -100,7 +93,6 @@ public class DialogoCatalogos extends JDialog {
         return panel;
     }
 
-    // Pide un nombre con JOptionPane. Devuelve null si se cancela o está vacío.
     private String pedirNombre(String mensaje, String valorInicial) {
         String texto = (String) JOptionPane.showInputDialog(this, mensaje, "Catálogos",
                 JOptionPane.PLAIN_MESSAGE, null, null, valorInicial);
@@ -123,7 +115,6 @@ public class DialogoCatalogos extends JDialog {
         return resp == JOptionPane.YES_OPTION;
     }
 
-    // ---------- Juegos ----------
     private void cargarJuegos() {
         modeloJuegos.clear();
         for (Juego j : juegoDAO.listar()) {
@@ -188,7 +179,6 @@ public class DialogoCatalogos extends JDialog {
         cargarJuegos();
     }
 
-    // ---------- Roles ----------
     private void cargarRoles() {
         modeloRoles.clear();
         for (Rol r : rolDAO.listar()) {
@@ -253,7 +243,6 @@ public class DialogoCatalogos extends JDialog {
         cargarRoles();
     }
 
-    /** Para que la ventana principal sepa si tiene que recargar nombres. */
     public boolean isHuboCambios() {
         return huboCambios;
     }

@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
 package es.izquierdofp.tourneymanager.vista;
 
 import es.izquierdofp.tourneymanager.datos.EquipoDAO;
@@ -65,9 +61,6 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(VentanaPrincipal.class.getName());
 
-    /**
-     * Creates new form VentanaPrincipal
-     */
     private final TorneoDAO torneoDAO = new TorneoDAO();
     private final InscripcionDAO inscripcionDAO = new InscripcionDAO();
     private final JuegoDAO juegoDAO = new JuegoDAO();
@@ -89,7 +82,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     private JTextField txtBuscarEquipos;
     private JTable tablaEquipos;
     private JTable tablaJugadores;
-    private JPanel panelDetalle;          // CardLayout: "vacio" o "jugadores"
+    private JPanel panelDetalle;
     private CardLayout cartasDetalle;
     private JPopupMenu popupEquipos;
     private JPopupMenu popupJugadores;
@@ -209,13 +202,9 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     }
 
 
-    // =====================================================================
     //  PESTAÑA EQUIPOS (maestro-detalle) · Abenia
-    // =====================================================================
 
-    // Rellena el panelEquipos del .form: arriba equipos, abajo sus jugadores
     private void construirPestanaEquipos() {
-        // --- Parte de arriba: buscador + botones + tabla de equipos ---
         txtBuscarEquipos = new JTextField(20);
         txtBuscarEquipos.setToolTipText("Busca por nombre o ciudad");
         txtBuscarEquipos.getDocument().addDocumentListener(new DocumentListener() {
@@ -253,7 +242,6 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         tablaEquipos.setAutoCreateRowSorter(true);
         tablaEquipos.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tablaEquipos.setRowHeight(24);
-        // Al cambiar la selección se actualiza el detalle de abajo
         tablaEquipos.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 mostrarJugadoresDelEquipo();
@@ -264,7 +252,6 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         panelMaestro.add(barraEquipos, BorderLayout.NORTH);
         panelMaestro.add(new JScrollPane(tablaEquipos), BorderLayout.CENTER);
 
-        // --- Parte de abajo: jugadores del equipo seleccionado ---
         tablaJugadores = new JTable(modeloJugadores);
         tablaJugadores.setAutoCreateRowSorter(true);
         tablaJugadores.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -286,7 +273,6 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         panelJugadores.add(barraJugadores, BorderLayout.NORTH);
         panelJugadores.add(new JScrollPane(tablaJugadores), BorderLayout.CENTER);
 
-        // CardLayout: sin equipo seleccionado se enseña un panel vacío
         cartasDetalle = new CardLayout();
         panelDetalle = new JPanel(cartasDetalle);
         panelDetalle.add(new JPanel(), "vacio");
@@ -296,7 +282,6 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         split.setResizeWeight(0.55);
         split.setDividerLocation(280);
 
-        // Cambiamos el layout vacío del .form por un BorderLayout con el split
         panelEquipos.removeAll();
         panelEquipos.setLayout(new BorderLayout());
         panelEquipos.add(split, BorderLayout.CENTER);
@@ -304,7 +289,6 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         configurarPopups();
     }
 
-    // Menú contextual (clic derecho) y doble clic en las dos tablas
     private void configurarPopups() {
         popupEquipos = new JPopupMenu();
         JMenuItem popEditarEquipo = new JMenuItem("Editar");
@@ -361,8 +345,6 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         });
     }
 
-    // Selecciona la fila pulsada con el botón derecho y abre el menú.
-    // (isPopupTrigger se comprueba en pressed y released porque depende del SO)
     private void mostrarPopup(MouseEvent e, JTable tabla, JPopupMenu popup) {
         if (!e.isPopupTrigger()) {
             return;
@@ -375,7 +357,6 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         popup.show(tabla, e.getX(), e.getY());
     }
 
-    // Carga los equipos: todos, o los que coinciden con el buscador
     private void cargarEquipos() {
         String texto = txtBuscarEquipos.getText().trim();
         if (texto.isEmpty()) {
@@ -386,7 +367,6 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         mostrarJugadoresDelEquipo();
     }
 
-    // Equipo de la fila seleccionada (convertimos índice vista -> modelo por el sorter)
     private Equipo getEquipoSeleccionado() {
         int fila = tablaEquipos.getSelectedRow();
         if (fila < 0) {
@@ -403,7 +383,6 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         return modeloJugadores.getJugador(tablaJugadores.convertRowIndexToModel(fila));
     }
 
-    // Vuelve a seleccionar un equipo por su id (tras guardar)
     private void seleccionarEquipo(int id) {
         for (int i = 0; i < modeloEquipos.getRowCount(); i++) {
             if (modeloEquipos.getEquipo(i).getId() == id) {
@@ -417,12 +396,11 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         }
     }
 
-    // Detalle: jugadores del equipo seleccionado, o panel vacío si no hay ninguno
     private void mostrarJugadoresDelEquipo() {
         Equipo eq = getEquipoSeleccionado();
         if (eq == null) {
             modeloJugadores.setJugadores(new java.util.ArrayList<>());
-            panelDetalle.setBorder(null);   // sin título: el panel queda totalmente vacío
+            panelDetalle.setBorder(null);
             cartasDetalle.show(panelDetalle, "vacio");
             return;
         }
@@ -432,14 +410,13 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         cartasDetalle.show(panelDetalle, "jugadores");
     }
 
-    // ---------- Altas, ediciones y bajas de equipos ----------
     private void nuevoEquipo() {
         DialogoEquipo dlg = new DialogoEquipo(this, null);
         dlg.setVisible(true);
         if (dlg.isGuardado()) {
             cargarEquipos();
             seleccionarEquipo(dlg.getEquipo().getId());
-            refrescarTodo();   // barra de estado (y la pestaña Inscripciones muestra nombres de equipo)
+            refrescarTodo();
         }
     }
 
@@ -449,7 +426,6 @@ public class VentanaPrincipal extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "Selecciona un equipo de la tabla.");
             return;
         }
-        // Editamos una copia recién leída de la BD por si se cancela el diálogo
         Equipo copia = equipoDAO.obtener(eq.getId());
         if (copia == null) {
             JOptionPane.showMessageDialog(this, "El equipo ya no existe.", "Error", JOptionPane.ERROR_MESSAGE);
@@ -461,7 +437,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         if (dlg.isGuardado()) {
             cargarEquipos();
             seleccionarEquipo(copia.getId());
-            refrescarTodo();   // si cambia el nombre, también cambia en Inscripciones
+            refrescarTodo();
         }
     }
 
@@ -484,10 +460,9 @@ public class VentanaPrincipal extends javax.swing.JFrame {
             return;
         }
         cargarEquipos();
-        refrescarTodo();   // las inscripciones del equipo también se han borrado (y actualiza la barra)
+        refrescarTodo();
     }
 
-    // ---------- Altas, ediciones y bajas de jugadores ----------
     private void anyadirJugador() {
         Equipo eq = getEquipoSeleccionado();
         if (eq == null) {
@@ -542,13 +517,9 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         actualizarEstado();
     }
 
-    // =====================================================================
     //  MENÚS PROPIOS, TEMA, RANKING, BARRA DE ESTADO Y RELOJ · Abenia
-    // =====================================================================
 
     private void configurarMenusPropios() {
-        // Edición > Nuevo (Ctrl+N), Editar (Ctrl+E), Eliminar (Supr)
-        // Actúan sobre la pestaña que esté abierta
         JMenuItem mniNuevo = new JMenuItem("Nuevo");
         mniNuevo.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_N, InputEvent.CTRL_DOWN_MASK));
         mniNuevo.addActionListener(e -> accionNuevo());
@@ -566,19 +537,16 @@ public class VentanaPrincipal extends javax.swing.JFrame {
 
         menuEdicion.addSeparator();
 
-        // Edición > Catálogos...
         JMenuItem mniCatalogos = new JMenuItem("Catálogos...");
         mniCatalogos.addActionListener(e -> abrirCatalogos());
         menuEdicion.add(mniCatalogos);
 
-        // Ver > Tema > Claro / Oscuro
         JMenu menuTema = new JMenu("Tema");
         JRadioButtonMenuItem mniClaro = new JRadioButtonMenuItem("Claro");
         JRadioButtonMenuItem mniOscuro = new JRadioButtonMenuItem("Oscuro");
         ButtonGroup grupoTema = new ButtonGroup();
         grupoTema.add(mniClaro);
         grupoTema.add(mniOscuro);
-        // Main arranca con FlatDarkLaf
         if (UIManager.getLookAndFeel() instanceof FlatLightLaf) {
             mniClaro.setSelected(true);
         } else {
@@ -590,12 +558,10 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         menuTema.add(mniOscuro);
         menuVer.add(menuTema);
 
-        // Ver > Ranking global (funcionalidad propia)
         JMenuItem mniRanking = new JMenuItem("Ranking global");
         mniRanking.addActionListener(e -> new DialogoRanking(this).setVisible(true));
         menuVer.add(mniRanking);
 
-        // Ayuda > Acerca de
         JMenuItem mniAcercaDe = new JMenuItem("Acerca de");
         mniAcercaDe.addActionListener(e -> mostrarAcercaDe());
         menuAyuda.add(mniAcercaDe);
@@ -612,9 +578,6 @@ public class VentanaPrincipal extends javax.swing.JFrame {
                 "Acerca de TourneyManager", JOptionPane.INFORMATION_MESSAGE);
     }
 
-    // Edición > Nuevo / Editar / Eliminar según la pestaña activa.
-    // En Torneos e Inscripciones se pulsan sus botones (doClick), así se
-    // ejecuta lo mismo que si el usuario hiciera clic en ellos.
     private void accionNuevo() {
         java.awt.Component pestana = tabbedPane.getSelectedComponent();
         if (pestana == panelEquipos) {
@@ -629,7 +592,6 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     private void accionEditar() {
         java.awt.Component pestana = tabbedPane.getSelectedComponent();
         if (pestana == panelEquipos) {
-            // Si el foco está en la tabla de jugadores, se edita el jugador
             if (tablaJugadores.isFocusOwner() && tablaJugadores.getSelectedRow() >= 0) {
                 editarJugador();
             } else {
@@ -661,14 +623,12 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         DialogoCatalogos dlg = new DialogoCatalogos(this);
         dlg.setVisible(true);
         if (dlg.isHuboCambios()) {
-            // Puede haber cambiado el nombre de un rol o de un juego
             modeloJugadores.cargarRoles();
             mostrarJugadoresDelEquipo();
             refrescarTodo();
         }
     }
 
-    // Cambia entre FlatLaf claro y oscuro sin reiniciar la aplicación
     private void cambiarTema(boolean oscuro) {
         try {
             if (oscuro) {
@@ -682,7 +642,6 @@ public class VentanaPrincipal extends javax.swing.JFrame {
             return;
         }
         SwingUtilities.updateComponentTreeUI(this);
-        // Los menús contextuales no están dentro de la ventana: hay que actualizarlos aparte
         SwingUtilities.updateComponentTreeUI(popupEquipos);
         SwingUtilities.updateComponentTreeUI(popupJugadores);
     }
@@ -694,7 +653,6 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         lblEstado4.setText("Inscripciones: " + inscripcionDAO.contar());
     }
 
-    // Reloj en la barra de estado con javax.swing.Timer (se ejecuta en el EDT)
     private void iniciarReloj() {
         final DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy  HH:mm:ss");
         lblReloj = new JLabel();

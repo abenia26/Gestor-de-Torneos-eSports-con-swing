@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package es.izquierdofp.tourneymanager.vista;
 
 import es.izquierdofp.tourneymanager.datos.EstadisticasDAO;
@@ -24,10 +20,6 @@ import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableCellRenderer;
 
 /**
- * Funcionalidad propia: ranking global de equipos según los puntos
- * conseguidos en todos los torneos (1º = 10, 2º = 6, 3º = 4, resto con
- * posición = 1). Los datos salen de EstadisticasDAO.ranking() y se cargan con
- * un SwingWorker para no congelar la ventana mientras se consulta la BD.
  *
  * @author Abenia
  */
@@ -42,7 +34,7 @@ public class DialogoRanking extends JDialog {
         initUI();
         pack();
         setLocationRelativeTo(parent);
-        cargarRanking();   // se lanza antes de setVisible(true), que bloquea por ser modal
+        cargarRanking();
     }
 
     private void initUI() {
@@ -84,8 +76,6 @@ public class DialogoRanking extends JDialog {
         add(pAbajo, BorderLayout.SOUTH);
     }
 
-    // La consulta se hace en segundo plano (doInBackground) y la tabla se
-    // rellena en el hilo de Swing (done)
     private void cargarRanking() {
         SwingWorker<Map<String, Integer>, Void> worker = new SwingWorker<Map<String, Integer>, Void>() {
             @Override

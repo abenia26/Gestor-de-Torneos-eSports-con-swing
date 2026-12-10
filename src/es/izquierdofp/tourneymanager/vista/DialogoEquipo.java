@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package es.izquierdofp.tourneymanager.vista;
 
 import es.izquierdofp.tourneymanager.datos.EquipoDAO;
@@ -29,8 +25,6 @@ import javax.swing.SwingConstants;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 /**
- * Diálogo modal para dar de alta o editar un equipo. Guarda directamente en
- * la base de datos con EquipoDAO.
  *
  * @author Abenia
  */
@@ -83,12 +77,10 @@ public class DialogoEquipo extends JDialog {
         pCampos.add(txtCiudad);
 
         spnFundacion = new JSpinner(new SpinnerNumberModel(2020, 1990, 2100, 1));
-        // Sin separador de miles (que no salga "2.020")
         spnFundacion.setEditor(new JSpinner.NumberEditor(spnFundacion, "#"));
         pCampos.add(new JLabel("Fundación:"));
         pCampos.add(spnFundacion);
 
-        // Zona del logo: vista previa + botones
         lblLogo = new JLabel("Sin logo", SwingConstants.CENTER);
         lblLogo.setPreferredSize(new Dimension(TAM_LOGO + 10, TAM_LOGO + 10));
         lblLogo.setBorder(BorderFactory.createEtchedBorder());
@@ -147,7 +139,6 @@ public class DialogoEquipo extends JDialog {
         }
     }
 
-    // Guarda la ruta y pinta la imagen escalada en el JLabel
     private void mostrarLogo(String ruta) {
         rutaLogo = ruta;
         if (ruta == null || ruta.isEmpty() || !new File(ruta).exists()) {
@@ -163,7 +154,6 @@ public class DialogoEquipo extends JDialog {
             lblLogo.setText("No válido");
             return;
         }
-        // Escalamos manteniendo la proporción para que quepa en TAM_LOGO
         double escala = Math.min((double) TAM_LOGO / ancho, (double) TAM_LOGO / alto);
         int nuevoAncho = (int) (ancho * escala);
         int nuevoAlto = (int) (alto * escala);
@@ -188,7 +178,6 @@ public class DialogoEquipo extends JDialog {
             txtCiudad.requestFocus();
             return;
         }
-        // Si se ha escrito a mano un año fuera de rango, commitEdit lanza ParseException
         try {
             spnFundacion.commitEdit();
         } catch (ParseException ex) {

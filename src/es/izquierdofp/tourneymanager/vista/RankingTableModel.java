@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package es.izquierdofp.tourneymanager.vista;
 
 import java.util.ArrayList;
@@ -10,9 +6,6 @@ import java.util.Map;
 import javax.swing.table.AbstractTableModel;
 
 /**
- * Modelo de la tabla del ranking global. Recibe el Map de
- * EstadisticasDAO.ranking() (nombre del equipo -> puntos), que ya viene
- * ordenado de más a menos puntos.
  *
  * @author Abenia
  */
@@ -21,7 +14,6 @@ public class RankingTableModel extends AbstractTableModel {
     private final String[] columnas = {"Posición", "Equipo", "Puntos"};
     private final Class<?>[] tipos = {Integer.class, String.class, Integer.class};
 
-    // Guardamos el Map en dos listas para poder acceder por número de fila
     private List<String> equipos = new ArrayList<>();
     private List<Integer> puntos = new ArrayList<>();
 

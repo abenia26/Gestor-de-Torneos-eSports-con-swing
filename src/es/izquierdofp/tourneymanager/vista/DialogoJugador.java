@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package es.izquierdofp.tourneymanager.vista;
 
 import es.izquierdofp.tourneymanager.datos.JugadorDAO;
@@ -25,8 +21,6 @@ import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
 
 /**
- * Diálogo modal para añadir o editar un jugador de un equipo. Guarda
- * directamente en la base de datos con JugadorDAO.
  *
  * @author Abenia
  */
@@ -47,11 +41,6 @@ public class DialogoJugador extends JDialog {
     private boolean esNuevo;
     private boolean guardado = false;
 
-    /**
-     * @param parent ventana padre
-     * @param equipoId equipo al que pertenece el jugador
-     * @param jugadorAEditar null para un jugador nuevo
-     */
     public DialogoJugador(Frame parent, int equipoId, Jugador jugadorAEditar) {
         super(parent, true);
         initUI();
@@ -87,7 +76,6 @@ public class DialogoJugador extends JDialog {
         pCampos.add(new JLabel("Edad:"));
         pCampos.add(spnEdad);
 
-        // Roles cargados desde la BD (Rol.toString() devuelve el nombre)
         cmbRol = new JComboBox<>();
         for (Rol r : rolDAO.listar()) {
             cmbRol.addItem(r);
@@ -114,7 +102,6 @@ public class DialogoJugador extends JDialog {
         txtNick.setText(jugador.getNick());
         txtNombre.setText(jugador.getNombre());
         spnEdad.setValue(jugador.getEdad());
-        // Seleccionamos en el combo el rol que tiene el jugador
         for (int i = 0; i < cmbRol.getItemCount(); i++) {
             if (cmbRol.getItemAt(i).getId() == jugador.getRolId()) {
                 cmbRol.setSelectedIndex(i);
@@ -140,7 +127,6 @@ public class DialogoJugador extends JDialog {
             txtNombre.requestFocus();
             return;
         }
-        // Si se ha escrito a mano una edad fuera de rango, commitEdit lanza ParseException
         try {
             spnEdad.commitEdit();
         } catch (ParseException ex) {
@@ -163,7 +149,6 @@ public class DialogoJugador extends JDialog {
 
         if (esNuevo) {
             if (jugadorDAO.insertar(jugador) == -1) {
-                // Miramos cuál de las dos causas ha sido para dar un mensaje claro
                 int enEquipo = jugadorDAO.listarPorEquipo(jugador.getEquipoId()).size();
                 String motivo;
                 if (enEquipo >= MAX_JUGADORES) {

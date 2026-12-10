@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package es.izquierdofp.tourneymanager.vista;
 
 import es.izquierdofp.tourneymanager.modelo.Equipo;
@@ -10,7 +6,6 @@ import java.util.List;
 import javax.swing.table.AbstractTableModel;
 
 /**
- * Modelo de la tabla de equipos (pestaña Equipos).
  *
  * @author Abenia
  */

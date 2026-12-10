@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package es.izquierdofp.tourneymanager.vista;
 
 import es.izquierdofp.tourneymanager.datos.RolDAO;
@@ -14,8 +10,6 @@ import java.util.Map;
 import javax.swing.table.AbstractTableModel;
 
 /**
- * Modelo de la tabla de jugadores (detalle de un equipo). La columna Rol
- * muestra el nombre del rol, no su id.
  *
  * @author Abenia
  */
@@ -32,7 +26,6 @@ public class JugadorTableModel extends AbstractTableModel {
         cargarRoles();
     }
 
-    // Lee los roles de la BD y guarda id -> nombre
     public void cargarRoles() {
         nombresRoles = new HashMap<>();
         for (Rol r : rolDAO.listar()) {
