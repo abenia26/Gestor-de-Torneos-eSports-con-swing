@@ -11,7 +11,7 @@
         </Menu>
         <Menu class="javax.swing.JMenu" name="menuEdicion">
           <Properties>
-            <Property name="text" type="java.lang.String" value="Edicion"/>
+            <Property name="text" type="java.lang.String" value="Edici&#xf3;n"/>
           </Properties>
         </Menu>
         <Menu class="javax.swing.JMenu" name="menuVer">
@@ -144,6 +144,9 @@
                   <Properties>
                     <Property name="text" type="java.lang.String" value="Clasificaci&#xf3;n"/>
                   </Properties>
+                  <Events>
+                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnClasificacionActionPerformed"/>
+                  </Events>
                 </Component>
                 <Component class="javax.swing.JLabel" name="lblLeyendaTorneos">
                 </Component>

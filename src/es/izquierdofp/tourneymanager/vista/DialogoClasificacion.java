@@ -4,6 +4,26 @@
  */
 package es.izquierdofp.tourneymanager.vista;
 
+import es.izquierdofp.tourneymanager.datos.EquipoDAO;
+import es.izquierdofp.tourneymanager.datos.InscripcionDAO;
+import es.izquierdofp.tourneymanager.datos.JuegoDAO;
+import es.izquierdofp.tourneymanager.modelo.Equipo;
+import es.izquierdofp.tourneymanager.modelo.Inscripcion;
+import es.izquierdofp.tourneymanager.modelo.Juego;
+import es.izquierdofp.tourneymanager.modelo.Torneo;
+import java.awt.event.KeyEvent;
+import java.io.File;
+import java.text.NumberFormat;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import javax.swing.JComponent;
+import javax.swing.JFileChooser;
+import javax.swing.KeyStroke;
+import javax.swing.SwingConstants;
+import javax.swing.filechooser.FileNameExtensionFilter;
+import javax.swing.table.DefaultTableCellRenderer;
 /**
  *
  * @author Sergio
@@ -12,12 +32,77 @@ public class DialogoClasificacion extends javax.swing.JDialog {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(DialogoClasificacion.class.getName());
 
-    /**
-     * Creates new form DialogoClasificacion
-     */
-    public DialogoClasificacion(java.awt.Frame parent, boolean modal) {
-        super(parent, modal);
+    private final Torneo torneo;
+    private final InscripcionDAO inscripcionDAO = new InscripcionDAO();
+    private final EquipoDAO equipoDAO = new EquipoDAO();
+    private final JuegoDAO juegoDAO = new JuegoDAO();
+    private final ClasificacionTableModel modelo = new ClasificacionTableModel();
+
+    public DialogoClasificacion(java.awt.Frame parent, Torneo torneo) {
+        super(parent, true);
+        this.torneo = torneo;
         initComponents();
+        configurar();
+        cargarDatos();
+        setSize(520, 460);
+        setLocationRelativeTo(parent);
+    }
+
+    private void configurar() {
+        setTitle("Clasificación · " + torneo.getNombre());
+
+        tablaClasificacion.setModel(modelo);
+        tablaClasificacion.setRowHeight(30);
+        tablaClasificacion.setFillsViewportHeight(true);
+        tablaClasificacion.getTableHeader().setReorderingAllowed(false);
+        tablaClasificacion.getColumnModel().getColumn(0).setMaxWidth(40);
+        tablaClasificacion.getColumnModel().getColumn(1).setMaxWidth(90);   
+        tablaClasificacion.getColumnModel().getColumn(3).setMaxWidth(70);   
+
+        // Posición y puntos centrados
+        DefaultTableCellRenderer centrado = new DefaultTableCellRenderer();
+        centrado.setHorizontalAlignment(SwingConstants.CENTER);
+        tablaClasificacion.getColumnModel().getColumn(1).setCellRenderer(centrado);
+        tablaClasificacion.getColumnModel().getColumn(3).setCellRenderer(centrado);
+
+        getRootPane().setDefaultButton(btnCerrar);
+        getRootPane().registerKeyboardAction(e -> dispose(),
+                KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), JComponent.WHEN_IN_FOCUSED_WINDOW);
+    }
+
+    private void cargarDatos() {
+        Map<Integer, String> nombresEquipos = new HashMap<>();
+        for (Equipo e : equipoDAO.listar()) {
+            nombresEquipos.put(e.getId(), e.getNombre());
+        }
+        List<Inscripcion> inscripciones = inscripcionDAO.listarPorTorneo(torneo.getId());
+        modelo.setDatos(inscripciones, nombresEquipos);
+
+        // Cabecera con los datos del torneo
+        Juego juego = juegoDAO.obtener(torneo.getJuegoId());
+        String nombreJuego = (juego != null) ? juego.getNombre() : "?";
+        NumberFormat euros = NumberFormat.getCurrencyInstance(Locale.of("es", "ES"));
+        boolean jugado = inscripciones.stream().anyMatch(i -> i.getPosicion() != null);
+        lblCabecera.setText("<html><b style='font-size:13px'>" + torneo.getNombre() + "</b><br>"
+                + nombreJuego + " · " + torneo.getFecha() + " · " + euros.format(torneo.getPremio())
+                + (torneo.isOnline() ? " · Online" : " · Presencial") + "<br>"
+                + inscripciones.size() + " equipos inscritos"
+                + (jugado ? "" : " · <i>aún no hay resultados</i>") + "</html>");
+    }
+
+    // Exporta la clasificacion
+    private void exportar() {
+        JFileChooser selector = new JFileChooser();
+        selector.setFileFilter(new FileNameExtensionFilter("Archivos CSV (*.csv)", "csv"));
+        selector.setSelectedFile(new File("clasificacion " + torneo.getNombre() + ".csv"));
+        if (selector.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        File archivo = selector.getSelectedFile();
+        if (!archivo.getName().toLowerCase().endsWith(".csv")) {
+            archivo = new File(archivo.getParentFile(), archivo.getName() + ".csv");
+        }
+        new ExportarCSVWorker(this, tablaClasificacion, archivo).execute();
     }
 
     /**
@@ -29,59 +114,64 @@ public class DialogoClasificacion extends javax.swing.JDialog {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        lblCabecera = new javax.swing.JLabel();
+        scrollClasificacion = new javax.swing.JScrollPane();
+        tablaClasificacion = new javax.swing.JTable();
+        panelBotones = new javax.swing.JPanel();
+        btnExportar = new javax.swing.JButton();
+        btnCerrar = new javax.swing.JButton();
+
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
-        );
+        lblCabecera.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        getContentPane().add(lblCabecera, java.awt.BorderLayout.NORTH);
+
+        tablaClasificacion.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        scrollClasificacion.setViewportView(tablaClasificacion);
+
+        getContentPane().add(scrollClasificacion, java.awt.BorderLayout.CENTER);
+
+        panelBotones.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
+
+        btnExportar.setText("Exportar CSV");
+        btnExportar.addActionListener(this::btnExportarActionPerformed);
+        panelBotones.add(btnExportar);
+
+        btnCerrar.setText("Cerrar");
+        btnCerrar.addActionListener(this::btnCerrarActionPerformed);
+        panelBotones.add(btnCerrar);
+
+        getContentPane().add(panelBotones, java.awt.BorderLayout.SOUTH);
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
+    private void btnExportarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExportarActionPerformed
+        exportar();
+    }//GEN-LAST:event_btnExportarActionPerformed
 
-        /* Create and display the dialog */
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            @Override
-            public void run() {
-                DialogoClasificacion dialog = new DialogoClasificacion(new javax.swing.JFrame(), true);
-                dialog.addWindowListener(new java.awt.event.WindowAdapter() {
-                    @Override
-                    public void windowClosing(java.awt.event.WindowEvent e) {
-                        System.exit(0);
-                    }
-                });
-                dialog.setVisible(true);
-            }
-        });
-    }
+    private void btnCerrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCerrarActionPerformed
+        dispose();
+    }//GEN-LAST:event_btnCerrarActionPerformed
+
+    
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnCerrar;
+    private javax.swing.JButton btnExportar;
+    private javax.swing.JLabel lblCabecera;
+    private javax.swing.JPanel panelBotones;
+    private javax.swing.JScrollPane scrollClasificacion;
+    private javax.swing.JTable tablaClasificacion;
     // End of variables declaration//GEN-END:variables
 }

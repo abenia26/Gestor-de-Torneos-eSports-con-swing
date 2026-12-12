@@ -84,6 +84,9 @@ public class ExportarCSVWorker extends SwingWorker<Integer, Void> {
         if (valor == null) {
             return "";
         }
+        if (valor instanceof javax.swing.Icon) {
+            return "";
+        }
         if (valor instanceof Boolean b) {
             return b ? "Sí" : "No";
         }

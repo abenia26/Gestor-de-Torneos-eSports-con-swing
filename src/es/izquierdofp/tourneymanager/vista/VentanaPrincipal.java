@@ -885,7 +885,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         int inscritos = estadisticasDAO.equiposInscritos(t.getId());
         String aviso = "¿Eliminar el torneo «" + t.getNombre() + "»?";
         if (inscritos > 0) {
-            aviso += "También se borrarán sus " + inscritos + " inscripciones.";
+            aviso += "\nTambién se borrarán sus " + inscritos + " inscripciones.";
         }
         int respuesta = JOptionPane.showConfirmDialog(this, aviso, "Confirmar borrado",
                 JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
@@ -897,6 +897,14 @@ public class VentanaPrincipal extends javax.swing.JFrame {
                         "Error", JOptionPane.ERROR_MESSAGE);
             }
         }
+    }
+    
+    public void verClasificacion() {
+        Torneo t = torneoSeleccionado();
+        if (t == null) {
+            return;
+        }
+        new DialogoClasificacion(this, t).setVisible(true);
     }
 
     /**
@@ -981,6 +989,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         panelBarraTorneos.add(btnEliminarTorneo);
 
         btnClasificacion.setText("Clasificación");
+        btnClasificacion.addActionListener(this::btnClasificacionActionPerformed);
         panelBarraTorneos.add(btnClasificacion);
         panelBarraTorneos.add(lblLeyendaTorneos);
 
@@ -1065,7 +1074,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         menuArchivo.setText("Archivo");
         menuBar.add(menuArchivo);
 
-        menuEdicion.setText("Edicion");
+        menuEdicion.setText("Edición");
         menuBar.add(menuEdicion);
 
         menuVer.setText("Ver");
@@ -1102,6 +1111,10 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     private void btnEliminarInscripcionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarInscripcionActionPerformed
         eliminarInscripcion();
     }//GEN-LAST:event_btnEliminarInscripcionActionPerformed
+
+    private void btnClasificacionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClasificacionActionPerformed
+        verClasificacion();
+    }//GEN-LAST:event_btnClasificacionActionPerformed
 
     
 
