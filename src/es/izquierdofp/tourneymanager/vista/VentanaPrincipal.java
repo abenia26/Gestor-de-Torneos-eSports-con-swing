@@ -34,11 +34,13 @@ import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.io.File;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
+import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
@@ -53,6 +55,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
+import javax.swing.filechooser.FileNameExtensionFilter;
 
 /**
  *
@@ -100,6 +103,7 @@ public class VentanaPrincipal extends javax.swing.JFrame {
         // Parte de Abenia
         construirPestanaEquipos();
         configurarMenusPropios();
+        configurarMenuArchivo();
         iniciarReloj();
         cargarEquipos();
     }
@@ -660,7 +664,6 @@ public class VentanaPrincipal extends javax.swing.JFrame {
     }
     private JPopupMenu popupInscripciones;
 
-    /** Menú contextual (clic derecho) y doble clic para editar en la tabla de inscripciones. */
     private void configurarMenuInscripciones() {
         popupInscripciones = new JPopupMenu();
         JMenuItem popEditar = new JMenuItem("Editar posición");
@@ -738,6 +741,68 @@ public class VentanaPrincipal extends javax.swing.JFrame {
                 JOptionPane.showMessageDialog(this, "No se ha podido eliminar la inscripción.",
                         "Error", JOptionPane.ERROR_MESSAGE);
             }
+        }
+    }
+    
+    // MENU ARCHIVO, EXPORTAR CSV Y SALIR - Sergio
+    
+    private void configurarMenuArchivo() {
+        JMenuItem mniExportar = new JMenuItem("Exportar CSV...");
+        mniExportar.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK));
+        mniExportar.addActionListener(e -> exportarCSV());
+        menuArchivo.add(mniExportar);
+
+        menuArchivo.addSeparator();
+
+        JMenuItem mniSalir = new JMenuItem("Salir");
+        mniSalir.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.CTRL_DOWN_MASK));
+        mniSalir.addActionListener(e -> salir());
+        menuArchivo.add(mniSalir);
+    }
+
+    private JTable tablaActiva() {
+        java.awt.Component pestana = tabbedPane.getSelectedComponent();
+        if (pestana == panelTorneos) {
+            return tablaTorneos;
+        } else if (pestana == panelInscripciones) {
+            return tablaInscripciones;
+        }
+        return tablaEquipos;
+    }
+
+    private void exportarCSV() {
+        JTable tabla = tablaActiva();
+        String pestana = tabbedPane.getTitleAt(tabbedPane.getSelectedIndex()).toLowerCase();
+
+        JFileChooser selector = new JFileChooser();
+        selector.setDialogTitle("Exportar " + pestana + " a CSV");
+        selector.setFileFilter(new FileNameExtensionFilter("Archivos CSV (*.csv)", "csv"));
+        selector.setSelectedFile(new File(pestana + ".csv"));
+        if (selector.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+
+        File archivo = selector.getSelectedFile();
+        if (!archivo.getName().toLowerCase().endsWith(".csv")) {
+            archivo = new File(archivo.getParentFile(), archivo.getName() + ".csv"); 
+        }
+        if (archivo.exists()) {
+            int resp = JOptionPane.showConfirmDialog(this, "El archivo ya existe. ¿Sobrescribirlo?",
+                    "Exportar CSV", JOptionPane.YES_NO_OPTION);
+            if (resp != JOptionPane.YES_OPTION) {
+                return;
+            }
+        }
+        new ExportarCSVWorker(this, tabla, archivo).execute();   
+    }
+
+    private void salir() {
+        int resp = JOptionPane.showConfirmDialog(this, "¿Salir de TourneyManager?", "Salir",
+                JOptionPane.YES_NO_OPTION);
+        if (resp == JOptionPane.YES_OPTION) {
+            timerReloj.stop();
+            dispose();
+            System.exit(0);
         }
     }
 
