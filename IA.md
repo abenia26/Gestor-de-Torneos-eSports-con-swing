@@ -10,7 +10,7 @@ Qué preguntamos: cómo hacer el -post-jar en el build.xml para meter dentro fla
 
 Qué usamos: el target -post-jar que está al final del build.xml.
 
-Explicación: -post-jar se ejecuta después de hacer Build. Crea otro jar en dist juntando nuestras clases y lo que hay dentro de los dos jar de lib. A las librerías les quitamos el MANIFEST.MF, porque solo puede haber uno y tiene que ser el nuestro, y también los archivos de firma (.SF, .DSA y .RSA), porque si no Java da error al mezclarlas. En el manifest ponemos Main-Class para que se abra con doble clic, y Multi-Release porque flatlaf lo usa.
+Explicación: -post-jar se ejecuta después de hacer Build. Crea otro jar en dist juntando nuestras clases y lo que hay dentro de los dos jar de lib. A las librerías les quitamos el MANIFEST.MF, porque solo puede haber uno y tiene que ser el nuestro, y también los archivos de firma (.SF, .DSA y .RSA), porque si no Java da error al mezclarlas. En el manifest ponemos Main-Class para que se abra con doble clic, y Multi-Release porque flatlaf y sqlite-jdbc lo usan.
 
 Lo probamos copiando el jar solo a otra carpeta y se abre bien con los datos.
 
@@ -26,7 +26,7 @@ Explicación: hace un Clean and Build, copia el jar a una carpeta aparte y llama
 
 Los módulos los sacamos con jdeps --print-module-deps, que dio java.base, java.desktop y java.sql. Añadimos java.logging por el Logger de la ventana y jdk.localedata, porque sin él el premio no salía en euros. Las opciones --strip-debug, --no-man-pages y --no-header-files quitan cosas que no hacen falta para que ocupe menos.
 
-Lo probamos abriendo la aplicación con el java de la carpeta runtime y va bien. Falta probar el exe en un ordenador sin Java.
+Lo probamos abriendo la aplicación con el java de la carpeta runtime y va bien. Queriamos probarlo en un ordenador sin Java pero no hemos podido ya que en mi ordenador (Héctor) no funcionaba ninguna VM y en los del instituto ya estaban instalados por lo que esa prueba se queda sin realizar.
 
 ## 3. Instalador con Inno Setup (instalador.iss)
 
@@ -40,7 +40,7 @@ Explicación: en [Setup] van el nombre, la versión, los autores, el AppId (con 
 
 La base de datos no va en el instalador. La crea el programa la primera vez en C:\Users\usuario\.tourneymanager, y al desinstalar no se borra.
 
-Falta probar a instalarlo y desinstalarlo.
+Hemos probado a instalarto y desinstalarlo en mi ordenador (Héctor) y funciona correctamente el proceso de instalación y desinstalación del programa.
 
 ## 4. Icono
 
