@@ -45,3 +45,18 @@ Hemos probado a instalarto y desinstalarlo en mi ordenador (Héctor) y funciona 
 ## 4. Icono
 
 El icono (recursos/icono.png y icono.ico) lo hicimos con un programa en Java que nos pasó la IA, que dibuja una copa y la guarda en png y en ico. El ico hace falta para Windows y lleva varios tamaños dentro. El programa no lo hemos metido en el proyecto, solo las imágenes.
+
+## 5.Readme
+
+Hemos realizado el commit del readme y hemos detectado dos fallos al subirlo:
+
+1.La tabla salia descolocada.
+
+2.El arbol del punto 8 estaba mal puesto.
+
+Hemos preguntado a la IA por estos dos fallos ya que desconociamos como arreglarlo y nos ha dicho que debiamos añadir una fila separadora en el caso de
+la tabla y en el caso del arbol tres comillas simples invertidas para que saliera bien.
+
+Además nos ha recomendado que en las Secciones 5 y 6 el uso del guión(-) no eran una lista valida en Markdown por lo que lo hemos corregido y dejado como punto (.).
+
+Finalmente hemos cambiado el apartado 5 de la sección 4 ya quehabíamos puesto el texto principal como pie de imágen.

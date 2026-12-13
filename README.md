@@ -40,39 +40,41 @@ Trabajo Nº2 · Desarrollo de Interfaces · 2º DAM · Izquierdo FP
 ![Aplicación abierta con el JAR](capturas/jar.png)
 
 ## 5. Uso rápido
-1.- Abrir: menú Inicio > TourneyManager, o doble clic en el .jar. La primera vez la BD ya trae datos de prueba (8 equipos, 6 torneos).
-2.- Crear un equipo: pestaña Equipos > "Nuevo equipo". Nombre y ciudad obligatorios, año de fundación y logo opcional. Guardar.
-3.- Añadir jugadores: seleccionar el equipo > abajo "Añadir". Nick, nombre, edad y rol. Máximo 7 por equipo.
-4.- Editar o borrar: botones Editar/Eliminar, doble clic o clic derecho. Al borrar pide confirmación.
-5.- Buscar: escribir en "Buscar"; la tabla se filtra mientras escribes. Hay uno en cada pestaña.
-6.- Crear un torneo: pestaña Torneos > "Nuevo". Colores de la tabla: gris si ya pasó, naranja si es en los próximos 7 días, verde si es más adelante.
-7.- Inscribir un equipo: pestaña Inscripciones > "Inscribir equipo". Se elige equipo y torneo, máximo 16 equipos por torneo.
-8.- Apuntar el resultado: "Editar posición" cuando el torneo ha terminado. 1º, 2º y 3º salen en oro, plata y bronce.
-9.- Ranking: Ver > Ranking global. Puntos: 10, 6, 4 y 1.
-10.- Catálogos: Edición > Catálogos, para añadir, renombrar o borrar juegos y roles.
-11.- Tema: Ver > Tema > Claro/Oscuro, sin reiniciar.
-12. Clasificación: pestaña Torneos > seleccionar un torneo > "Clasificación".
-13. Exportar: Archivo > Exportar CSV guarda la tabla de la pestaña abierta.
-14. Atajos: Ctrl+N nuevo, Ctrl+E editar, Supr eliminar, Ctrl+S exportar, Ctrl+Q salir.
+1.Abrir: menú Inicio > TourneyManager, o doble clic en el .jar. La primera vez la BD ya trae datos de prueba (8 equipos, 6 torneos).
+2.Crear un equipo: pestaña Equipos > "Nuevo equipo". Nombre y ciudad obligatorios, año de fundación y logo opcional. Guardar.
+3.Añadir jugadores: seleccionar el equipo > abajo "Añadir". Nick, nombre, edad y rol. Máximo 7 por equipo.
+4.Editar o borrar: botones Editar/Eliminar, doble clic o clic derecho. Al borrar pide confirmación.
+5.Buscar: escribir en "Buscar"; la tabla se filtra mientras escribes. Hay uno en cada pestaña.
+6.Crear un torneo: pestaña Torneos > "Nuevo". Colores de la tabla: gris si ya pasó, naranja si es en los próximos 7 días, verde si es más adelante.
+7.Inscribir un equipo: pestaña Inscripciones > "Inscribir equipo". Se elige equipo y torneo, máximo 16 equipos por torneo.
+8.Apuntar el resultado: "Editar posición" cuando el torneo ha terminado. 1º, 2º y 3º salen en oro, plata y bronce.
+9.Ranking: Ver > Ranking global. Puntos: 10, 6, 4 y 1.
+10.Catálogos: Edición > Catálogos, para añadir, renombrar o borrar juegos y roles.
+11.Tema: Ver > Tema > Claro/Oscuro, sin reiniciar.
+12.Clasificación: pestaña Torneos > seleccionar un torneo > "Clasificación".
+13.Exportar: Archivo > Exportar CSV guarda la tabla de la pestaña abierta.
+14.Atajos: Ctrl+N nuevo, Ctrl+E editar, Supr eliminar, Ctrl+S exportar, Ctrl+Q salir.
 
 ## 6. Configuración y administración
-1.-Encontrarás la base de datos en "C:\Users\<usuario>\.tourneymanager\tourneymanager.db" Es un solo archivo SQLite. La crea el programa la primera vez que se abre, tanto con el instalador como con el JAR. No se guarda junto al programa.
-2.-Copia de seguridad: cerrar la aplicación y copiar tourneymanager.db a otro sitio (USB, nube...).
-3. Restaurar: cerrar la aplicación y poner la copia en esa carpeta con el mismo nombre, sustituyendo la actual.
-4.-Empezar de cero: cerrar la aplicación y borrar el .db. Al volver a abrirla se crea otra vez con los datos de prueba: DatabaseManager los mete si las tablas están vacías.
-5.-Desinstalar:
-- ![Desde Configuración > Aplicaciones > TourneyManager > Desinstalar](capturas/aplicaciones.png) 
-  ![](capturas/desinstalar.png)
+1.Encontrarás la base de datos en "C:\Users\<usuario>\.tourneymanager\tourneymanager.db" Es un solo archivo SQLite. La crea el programa la primera vez que se abre, tanto con el instalador como con el JAR. No se guarda junto al programa.
+2.Copia de seguridad: cerrar la aplicación y copiar tourneymanager.db a otro sitio (USB, nube...).
+3.Restaurar: cerrar la aplicación y poner la copia en esa carpeta con el mismo nombre, sustituyendo la actual.
+4.Empezar de cero: cerrar la aplicación y borrar el .db. Al volver a abrirla se crea otra vez con los datos de prueba: DatabaseManager los mete si las tablas están vacías.
+5.Desde Configuración > Aplicaciones > TourneyManager > Desinstalar
+- ![Aplicaciones](capturas/aplicaciones.png) 
+  ![Desinstalar](capturas/desinstalar.png)
   -No se borra al desinstalarla, sino que se necesita borrar a mano la carpeta .tourneymanager
 
 ## 7. Métodos de empaquetado
-| Método |        Qué es |                                   Ventajas |                          Inconvenientes |            Cuándo usarlo |
+| Método |Qué es |Ventajas |Inconvenientes |Cuándo usarlo |
+|---|---|---|---|---|
 | JAR normal | Lo genera NetBeans, con las librerías aparte | No hay que configurar nada | Necesita la carpeta lib y Java | Mientras programamos |
 | JAR con dependencias | Un solo archivo de unos 13 MB con todo dentro | No se instala | Necesita Java 21 y no crea accesos | Si ya se tiene Java |
 | App-image (jpackage) | Carpeta de unos 113 MB con Java dentro | No necesita Java ni instalarse | Son muchos archivos y no crea accesos | Como versión portable |
 | Instalador (Inno Setup) | Descarga de unos 34 MB que instala la app-image | No necesita Java, crea accesos y desinstalador | Solo Windows, y sale SmartScreen porque no está firmado | Para un usuario normal de Windows |
 
 ## 8. Estructura del árbol
+```
 C:\USERS\<usuario>\DOCUMENTS\NETBEANSPROJECTS\TOURNEYMANAGER\DIST\JPACKAGE\TOURNEYMANAGER
 |   TourneyManager.exe
 |   
@@ -262,7 +264,7 @@ C:\USERS\<usuario>\DOCUMENTS\NETBEANSPROJECTS\TOURNEYMANAGER\DIST\JPACKAGE\TOURN
                 cacerts
                 default.policy
                 public_suffix_list.dat
-                
+```     
 
 -TourneyManager.exe hace que el programa arranque
 -El .exe lee app/TourneyManager.cfg, donde indica que JAR usar y que clases hay que ejecutar, en nuestro caso el Main,
