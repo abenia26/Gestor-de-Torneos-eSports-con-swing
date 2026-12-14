@@ -194,9 +194,9 @@ public class DialogoTorneo extends javax.swing.JDialog {
 
         cmbJuego.setModel(new javax.swing.DefaultComboBoxModel<>());
         panelCampos.add(cmbJuego);
-        panelCampos.add(lblFecha);
 
-        txtFecha.setText("Fecha (AAAA-MM-DD):");
+        lblFecha.setText("Fecha (AAAA-MM-DD):");
+        panelCampos.add(lblFecha);
         panelCampos.add(txtFecha);
 
         lblPremio.setText("Premio (€):");
